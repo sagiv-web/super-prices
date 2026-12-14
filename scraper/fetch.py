@@ -22,6 +22,12 @@ CHAINS = [
      'note': 'מחירי סניף נתניה הדרים, שממנו יוצאות הזמנות הפיק אפ'},
     {'id': 'tt', 'name': 'טיב טעם', 'kind': 'cerberus', 'user': 'TivTaam', 'store': 519, 'ship': 29.9},
     # Shuk Ha'ir lists its online stores as "אונליין - <branch>"; 305 (Ashkelon North) carries the most items.
+    # Victory (laibcatalog.co.il) and Carrefour (prices.carrefour.co.il) name no online store,
+    # so their fullest PriceFull file stands in. Both sites may refuse requests from outside Israel.
+    {'id': 'vi', 'name': 'ויקטורי', 'kind': 'laib', 'chain': '7290696200003', 'ship': 29.9,
+     'note': 'מחירי הסניף עם הכי הרבה מוצרים'},
+    {'id': 'cf', 'name': 'קרפור', 'kind': 'publishprice', 'host': 'prices.carrefour.co.il', 'ship': 29.9,
+     'note': 'מחירי הסניף עם הכי הרבה מוצרים'},
     {'id': 'sk', 'name': 'שוק העיר', 'kind': 'bina', 'host': 'shuk-hayir', 'chain': '7290058148776', 'store': 305, 'ship': 29.9},
 ]
 ONLINE = re.compile(r'אונליין|אינטרנט|online|משלוח', re.I)
@@ -126,7 +132,41 @@ def fetch_bina(c):
     return parse_prices(unzip(get(spath))), c['store']
 
 
-FETCHERS = {'shufersal': fetch_shufersal, 'cerberus': fetch_cerberus, 'bina': fetch_bina}
+def size_of(v):
+    m = re.match(r'([\d.]+)\s*(B|KB|MB|GB)?', str(v), re.I)
+    return float(m.group(1)) * {'B': 1, 'KB': 1e3, 'MB': 1e6, 'GB': 1e9}[(m.group(2) or 'B').upper()] if m else 0
+
+
+def store_of(name):
+    m = re.search(r'PriceFull\d+-(?:\d+-)?0*(\d+)-\d{8}', name, re.I)
+    return int(m.group(1)) if m else None
+
+
+def fetch_laib(c):
+    base = 'https://laibcatalog.co.il'
+    files = json.loads(get(f"{base}/webapi/api/getfiles?edi={c['chain']}"))
+    pf = [f for f in files if str(f.get('fileType', '')).lower() == 'pricefull' or str(f.get('fileName', '')).lower().startswith('pricefull')]
+    if not pf:
+        raise RuntimeError('no PriceFull file')
+    best = max(pf, key=lambda f: size_of(f.get('fileSize', 0)))
+    return parse_prices(unzip(get(f"{base}/webapi/{c['chain']}/{best['fileName']}"))), store_of(best['fileName'])
+
+
+def fetch_publishprice(c):
+    base = f"https://{c['host']}"
+    page = get(base + '/').decode('utf-8', 'replace')
+    path = re.search(r"const path = ['\"]?([^;'\"\n]*)", page).group(1).strip()
+    files = json.loads(re.search(r'const files = (\[.*?\]);?\s*\n', page, re.S).group(1))
+    pf = [f for f in files if f['name'].lower().startswith('pricefull')]
+    if not pf:
+        raise RuntimeError('no PriceFull file')
+    best = max(pf, key=lambda f: size_of(f.get('size', 0)))
+    url = f"{base}/{path}/{best['name']}" if path else f"{base}/{best['name']}"
+    return parse_prices(unzip(get(url))), store_of(best['name'])
+
+
+FETCHERS = {'shufersal': fetch_shufersal, 'cerberus': fetch_cerberus, 'bina': fetch_bina,
+            'laib': fetch_laib, 'publishprice': fetch_publishprice}
 
 
 def load_prev():

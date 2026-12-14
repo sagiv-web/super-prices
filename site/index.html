@@ -298,7 +298,7 @@ function renderList(){
  $('list').innerHTML=e.length?e.map(([c,q])=>{const it=D.items[idx[c]];return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small></div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button></li>`}).join(''):`<li class="empty">העגלה ריקה. חפש מוצר למעלה.</li>`;
  $('clr').textContent=undo&&!e.length?'בטל ניקוי':'נקה';fillImgs($('list'));
 }
-const LOGO={sh:'#d7192a',rl:'#1557a8',yh:'#0f7c8c',tt:'#1c1c1c',sk:'#2a8a3e',oa:'#6b3fa0'};
+const LOGO={sh:'#d7192a',rl:'#1557a8',yh:'#0f7c8c',tt:'#1c1c1c',sk:'#2a8a3e',oa:'#6b3fa0',vi:'#b0207a',cf:'#6d4fc2'};
 const RH=()=>innerWidth<600?64:76;
 function logo(s){
  const c=LOGO[s.id]||'#333';
