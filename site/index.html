@@ -111,6 +111,7 @@ h1 .l:nth-child(3)>span{animation-delay:.24s;color:var(--y)}
 #board li.worst .stamp{color:var(--red);border-color:var(--red);background:#fff}
 #board li.miss{opacity:.5}
 @media(max-width:600px){#board li{height:86px;grid-template-columns:20px minmax(0,1fr) auto;gap:8px}.lg{width:38px;height:38px;font-size:9px;border-radius:10px}.run{inset-inline-start:calc(var(--p,0)*(100% - 52px))}.trail{width:calc(var(--p,0)*(100% - 52px) + 19px)}.rk{font-size:20px}.sum{min-width:4.8em}}
+#orderBtn{width:100%;min-height:52px;font-size:17px;font-weight:900;box-shadow:4px 4px 0 var(--ink);order:-1}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding-top:10px;border-top:2px solid var(--ink);margin-top:4px}
 .tgs{display:flex;flex-wrap:wrap;gap:0 14px}
 label.tg{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:500}
@@ -193,10 +194,10 @@ tfoot td{font-weight:900;font-size:15px;border-bottom:0;border-top:2px solid var
 footer{background:var(--ink);color:#d8dde0;font-size:14px}
 footer a{color:var(--y)}
 
-#imp,#shd{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--ink);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:10px 10px 0 var(--ink)}
-#imp::backdrop,#shd::backdrop{background:rgba(36,52,61,.6)}
-#imp .in,#shd .in{padding:clamp(16px,3vw,26px);display:grid;gap:12px}
-#imp h3,#shd h3{font:800 30px/1 Rubik,Heebo,sans-serif}
+#imp,#shd,#ord{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--ink);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:10px 10px 0 var(--ink)}
+#imp::backdrop,#shd::backdrop,#ord::backdrop{background:rgba(36,52,61,.6)}
+#imp .in,#shd .in,#ord .in{padding:clamp(16px,3vw,26px);display:grid;gap:12px}
+#imp h3,#shd h3,#ord h3{font:800 30px/1 Rubik,Heebo,sans-serif}
 #shd img{width:100%;max-width:420px;border-radius:14px;border:2px solid var(--ink);justify-self:center}
 #imp textarea{width:100%;min-height:110px;font:16px/1.5 Heebo,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;resize:vertical}
 .drop{display:grid;place-items:center;gap:6px;text-align:center;min-height:120px;border:2px dashed var(--ink);border-radius:14px;padding:16px;cursor:pointer;color:var(--mut);position:relative;background:var(--soft)}
@@ -210,6 +211,16 @@ footer a{color:var(--y)}
 #rv select{width:100%;min-height:44px;font:15px Heebo,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 8px}
 #rv li.low select{border-color:#e8a200;background:var(--y2)}
 #rv .qn{width:64px;min-height:44px;font-size:16px;text-align:center;background:#fff;border:2px solid var(--ink);border-radius:10px}
+#ordCh{min-height:44px;font:700 16px Heebo,sans-serif;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:0 10px}
+#ordL{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+#ordL li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #e0d6c4}
+#ordL li.done .nm{text-decoration:line-through;color:var(--mut)}
+#ordL input{width:22px;height:22px;accent-color:var(--y)}
+#ordL .pr{direction:ltr;font-weight:900;font-size:14px;white-space:nowrap}
+#ordL .na{color:var(--red);font-size:12.5px;display:block}
+#ordL a,#ordL button{min-height:36px;font-size:13px;padding:0 10px;border-radius:9px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-weight:700;white-space:nowrap}
+.golink{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--y);color:var(--ink);font-weight:900;text-decoration:none}
+.golink[hidden]{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.2,1)}
 .rv.in{opacity:1;transform:none}
@@ -241,6 +252,7 @@ footer a{color:var(--y)}
    <ol id="board"></ol>
    <div class="ctl">
     <div class="tgs"><label class="tg"><input type="checkbox" id="sales" checked> כולל מבצעים</label><label class="tg"><input type="checkbox" id="ship" checked> כולל משלוח</label></div>
+    <button id="orderBtn" type="button" class="pri" hidden></button>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="again" type="button">עוד מירוץ 🏁</button><button id="shareBtn" type="button" class="dark">שתפו את התוצאה</button></div>
    </div>
   </section>
@@ -297,6 +309,14 @@ footer a{color:var(--y)}
   <ul id="rv"></ul>
   <div class="acts"><button type="button" id="impX">סגור</button><button type="button" class="pri" id="impOk" disabled>הוסף לעגלה</button></div>
   <p class="meta" style="margin:0">הזיהוי רץ בדפדפן שלך, והתמונה לא נשלחת לשום מקום. בדוק את ההתאמות לפני ההוספה: שורות מסומנות בצהוב הן ניחוש פחות בטוח.</p>
+ </div>
+</dialog>
+<dialog id="ord" aria-labelledby="ordH">
+ <div class="in">
+  <div class="acts"><h3 id="ordH">רשימת הקניות</h3><select id="ordCh" aria-label="רשת"></select></div>
+  <p class="meta" id="ordS" style="margin:0"></p>
+  <ul id="ordL"></ul>
+  <div class="acts"><button type="button" id="ordX">סגור</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="ordCp">העתיקו רשימה</button><a id="ordGo" class="golink" target="_blank" rel="noopener">לאתר הרשת ←</a></div></div>
  </div>
 </dialog>
 <dialog id="shd" aria-labelledby="shH">
@@ -423,7 +443,7 @@ function odo(v){
 
 function renderRes(T,full){
  const codes=Object.keys(cart),ship=$('ship').checked;
- if(!codes.length){$('tab').innerHTML='';odo(0);$('verd').textContent='הוסיפו מוצרים לעגלה, ותראו כמה כל רשת לוקחת מכם.';renderSplit(T,full);return}
+ if(!codes.length){setOrderBtn([]);$('tab').innerHTML='';odo(0);$('verd').textContent='הוסיפו מוצרים לעגלה, ותראו כמה כל רשת לוקחת מכם.';renderSplit(T,full);return}
  if(full.length>=2){const b=full[0],w=full[full.length-1],gap=w.t-b.t;odo(gap);
   $('verd').textContent=`${b.name} ${fmt(b.t)} מול ${w.name} ${fmt(w.t)}, על אותה עגלה בדיוק. ${Math.round(gap/w.t*100)}% יותר, על כלום.${full.some(s=>s.miss)?' מוצרים שחסרים ברשת מסוימת חושבו לפי הממוצע ברשתות האחרות.':''}`}
  else{odo(full.length?full[0].t:0);$('verd').textContent=full.length?`רק ב${full[0].name} יש את רוב העגלה.`:'אף רשת לא מוכרת את רוב המוצרים בעגלה.'}
@@ -431,7 +451,7 @@ function renderRes(T,full){
   return`<tr><td>${esc(D.items[idx[c]][1])} <span class="mut">×${q}</span></td>${v.map((x,ci)=>{if(x==null)return'<td class="mut">אין</td>';const pr=$('sales').checked&&promo(c,ci);
    return`<td class="${ok.length>1&&x==lo?'lo':ok.length>1&&x==hi?'hi':''}">${fmt(x)}${pr?`<span class="sale" title="${esc(pr[2])}">${pr[1]>1?`מבצע ${pr[1]} ב-${fmt(pr[0]*pr[1])}`:'במבצע'}</span>`:''}</td>`}).join('')}</tr>`}).join('');
  $('tab').innerHTML=`<thead><tr><th>מוצר</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows}${ship?`<tr><td>דמי משלוח (משוער)</td>${S.map(s=>`<td>${s.ship?fmt(s.ship):'—'}</td>`).join('')}</tr>`:''}</tbody><tfoot><tr><td>סה״כ${T.some(s=>s.miss)?' (מוצרים חסרים לפי הממוצע)':''}</td>${T.map(s=>`<td>${s.miss?'~':''}${fmt(s.t)}</td>`).join('')}</tr></tfoot>`;
- renderSplit(T,full);
+ renderSplit(T,full);setOrderBtn(full);
 }
 
 // the race: each chain runs in its own lane toward the finish line; the cheapest arrives first.
@@ -485,6 +505,32 @@ function demo(){if(!D)return;const had=Object.keys(cart).length;if(had)undo={...
  $('demo').textContent='הגרילו עגלה אחרת';
  $('board').closest('.bd').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});setTimeout(()=>scan('start'),reduce?0:450)}
 $('demo').addEventListener('click',demo);
+// shopping list for the winning chain: the chains have no way to fill a cart from outside,
+// so each product gets a search link on the chain's site (where the address format is known) or a copy button
+const SITE={sh:{home:'https://www.shufersal.co.il/online/he/',q:'https://www.shufersal.co.il/online/he/search?text='},
+ rl:{home:'https://www.rami-levy.co.il/he',q:'https://www.rami-levy.co.il/he/online/search?q='},
+ yh:{home:'https://yochananof.co.il/'},tt:{home:'https://www.tivtaam.co.il/'}};
+let ordFull=[];
+function setOrderBtn(full){ordFull=full;const b=$('orderBtn');if(!full.length||!Object.keys(cart).length){b.hidden=true;return}
+ b.hidden=false;b.textContent=`להזמנה ב${full[0].name}: רשימת קניות ←`}
+function renderOrd(ci){
+ const s=S[ci],site=SITE[s.id]||{},codes=Object.keys(cart);let tot=0,miss=0;
+ $('ordH').textContent=`רשימת הקניות ל${s.name}`;
+ $('ordL').innerHTML=codes.map(c=>{const it=D.items[idx[c]],q=cart[c],x=cost(c,ci,q);if(x==null)miss++;else tot+=x;
+  const act=site.q?`<a href="${site.q+encodeURIComponent(it[1])}" target="_blank" rel="noopener">חפשו באתר</a>`:`<button type="button" data-cp="${esc(it[1])}">העתק</button>`;
+  return`<li><input type="checkbox" aria-label="סומן"><span class="nm">${esc(it[1])} <span class="mut">×${q}</span>${x==null?'<span class="na">לא נמכר ברשת הזו, חפשו תחליף</span>':''}</span><span class="pr">${x==null?'—':fmt(x)}</span>${act}</li>`}).join('');
+ $('ordS').textContent=`${codes.length} מוצרים · ${fmt(tot)} לפני משלוח${miss?` · ${miss==1?'מוצר אחד לא נמכר':miss+' מוצרים לא נמכרים'} ברשת הזו`:''}. ${site.q?'"חפשו באתר" פותח את החיפוש של המוצר באתר הרשת.':'לחצו "העתק" והדביקו בחיפוש באתר או באפליקציה של הרשת.'} סמנו ✓ כל מוצר שהוספתם.`;
+ const g=$('ordGo');if(site.home){g.hidden=false;g.href=site.home;g.textContent=`לאתר של ${s.name} ←`}else g.hidden=true;
+}
+$('orderBtn').addEventListener('click',()=>{const T=totals(),{full}=rank(T);if(!full.length)return;
+ $('ordCh').innerHTML=full.map((s,k)=>`<option value="${s.ci}">${k+1}. ${esc(s.name)} · ${fmt(s.t)}</option>`).join('');renderOrd(full[0].ci);$('ord').showModal()});
+$('ordCh').addEventListener('change',e=>renderOrd(+e.target.value));
+$('ordX').addEventListener('click',()=>$('ord').close());
+$('ordL').addEventListener('change',e=>{if(e.target.type=='checkbox')e.target.closest('li').classList.toggle('done',e.target.checked)});
+const copy=async(t,btn,label)=>{try{await navigator.clipboard.writeText(t);btn.textContent='הועתק ✓'}catch(e){btn.textContent='לא הצלחתי להעתיק'}setTimeout(()=>btn.textContent=label,1800)};
+$('ordL').addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(b)copy(b.dataset.cp,b,'העתק')});
+$('ordCp').addEventListener('click',()=>{const ci=+$('ordCh').value;copy(`רשימת קניות ל${S[ci].name} (המירוץ לסופר)\n`+Object.keys(cart).map(c=>`${D.items[idx[c]][1]} ×${cart[c]}`).join('\n'),$('ordCp'),'העתיקו רשימה')});
+
 $('again').addEventListener('click',()=>{if(!Object.keys(cart).length){$('msg').textContent='הוסיפו מוצרים כדי שיהיה על מה להתחרות.';return}scan('start')});
 let rzw=innerWidth;addEventListener('resize',()=>{if(D&&innerWidth!==rzw){rzw=innerWidth;scan('still')}});
 
