@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השוואת עגלת סופר</title>
+<meta name="description" content="השוואת מחירי עגלת קניות בין רשתות הסופרמרקט אונליין בישראל, לפי קובצי שקיפות המחירים, מתעדכן כל יום.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050911;--bg2:#0a1424;--ink:#e8f6ff;--mut:#8fa9c2;--holo:#5ef2ff;--holo2:#ff7ad9;--win:#b7ff5c;--lose:#ff6b6b;--line:rgba(94,242,255,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:700;margin-bottom:14px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(94,242,255,.06);padding:0 16px}
+button:hover{background:rgba(94,242,255,.14)}
+:focus-visible{outline:2px solid var(--holo);outline-offset:2px}
+.scroll{overflow-x:auto}
+
+/* hero / hologram stage */
+#hero{background:radial-gradient(120% 80% at 50% 110%,#0d2a40 0%,var(--bg) 60%);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+#hero::before{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:repeating-linear-gradient(90deg,rgba(94,242,255,.08) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(94,242,255,.08) 0 1px,transparent 1px 40px);transform:perspective(500px) rotateX(60deg);transform-origin:bottom;pointer-events:none}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px;position:relative}
+.top p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+#stage{position:relative;display:grid;justify-content:center;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,26px) clamp(8px,2vw,22px);padding-top:30px}
+.holo{position:relative;display:flex;flex-direction:column;align-items:center;padding-bottom:6px}
+.card{position:relative;width:100%;padding:14px 10px 12px;text-align:center;border-radius:14px;border:1px solid rgba(94,242,255,.45);
+ background:repeating-linear-gradient(0deg,rgba(94,242,255,.07) 0 2px,transparent 2px 4px),linear-gradient(160deg,rgba(94,242,255,.20),rgba(255,122,217,.10) 55%,rgba(94,242,255,.05));
+ box-shadow:0 0 24px rgba(94,242,255,.18),inset 0 0 18px rgba(94,242,255,.12);overflow:hidden;
+ animation:float 5s ease-in-out infinite;animation-delay:calc(var(--i) * -0.6s);transform-style:preserve-3d}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(94,242,255,.55) 50%,transparent);height:30%;top:-30%;opacity:0}
+.holo.scan .card::after{opacity:1;animation:sweep .45s linear}
+.card b{display:block;font-family:Rubik,sans-serif;font-weight:700;font-size:clamp(13px,1.6vw,17px);line-height:1.2;color:var(--holo)}
+.card .tot{display:block;font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(18px,2.8vw,30px);margin-top:6px;direction:ltr;font-variant-numeric:tabular-nums}
+.card small{display:block;color:var(--mut);font-size:13px;min-height:1.4em}
+.proj{width:70%;height:34px;background:linear-gradient(0deg,rgba(94,242,255,.35),transparent);clip-path:polygon(35% 100%,65% 100%,100% 0,0 0);opacity:.7}
+.pad{width:60%;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,242,255,.9),rgba(94,242,255,.15) 70%,transparent);margin-top:-4px}
+.holo.best .card{border-color:var(--win);box-shadow:0 0 34px rgba(183,255,92,.35),inset 0 0 22px rgba(183,255,92,.2)}
+.holo.best .card b,.holo.best .card small{color:var(--win)}
+.holo.best .proj{background:linear-gradient(0deg,rgba(183,255,92,.45),transparent)}
+.holo.best .pad{background:radial-gradient(closest-side,rgba(183,255,92,.95),transparent)}
+.holo.worst .card{border-color:var(--lose);box-shadow:0 0 30px rgba(255,107,107,.3)}
+.holo.worst .card b,.holo.worst .card small{color:var(--lose)}
+.holo.worst .proj{background:linear-gradient(0deg,rgba(255,107,107,.4),transparent)}
+.holo.worst .pad{background:radial-gradient(closest-side,rgba(255,107,107,.9),transparent)}
+#drone{position:absolute;top:0;left:0;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff,var(--holo) 45%,transparent 70%);transition:transform .22s ease;pointer-events:none;opacity:0}
+#drone::after{content:"";position:absolute;left:50%;top:18px;width:2px;height:28px;margin-left:-1px;background:linear-gradient(var(--holo),transparent)}
+@keyframes float{0%,100%{transform:translateY(0) rotateY(-6deg)}50%{transform:translateY(-8px) rotateY(6deg)}}
+@keyframes sweep{to{top:100%}}
+
+/* main */
+main .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){main .grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+form{display:flex;gap:8px}
+#q{flex:1;min-height:48px;font-size:16px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#061020}
+#add{background:var(--holo);color:#03121a;font-weight:700;border:0}
+#add:hover{background:#9af7ff}
+#msg{color:var(--lose);font-size:14px;min-height:1.5em;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;border-radius:99px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.lbl{color:var(--mut);font-size:14px;margin:0 0 6px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(94,242,255,.12)}
+#list .nm small{display:block;color:var(--mut);font-size:13px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{min-height:36px;min-width:36px;padding:0;border-radius:10px}
+.step span{min-width:2ch;text-align:center;font-weight:700}
+.del{min-height:36px;min-width:36px;padding:0;color:var(--mut)}
+.empty{color:var(--mut);padding:18px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+#go{background:linear-gradient(90deg,var(--holo),#9cf6ff);color:#03121a;font-weight:800;border:0;padding:0 26px;font-family:Rubik,sans-serif;font-size:17px}
+label.tg{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--mut);cursor:pointer}
+label.tg input{width:20px;height:20px;accent-color:var(--holo)}
+
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:18px}
+.vt{border-radius:14px;padding:14px;border:1px solid}
+.vt.w{border-color:rgba(183,255,92,.5);background:rgba(183,255,92,.07)}
+.vt.l{border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.07)}
+.vt p{margin:0;color:var(--mut);font-size:14px}
+.vt h3{font-size:clamp(18px,2.4vw,24px);margin:4px 0}
+.vt .big{font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(26px,4vw,40px);direction:ltr;text-align:right}
+.vt.w h3,.vt.w .big{color:var(--win)}.vt.l h3,.vt.l .big{color:var(--lose)}
+.gap{font-size:17px;margin:0 0 18px}
+.gap b{color:var(--win);font-family:Rubik,sans-serif}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:14px;border-radius:7px;background:rgba(94,242,255,.08);overflow:hidden}
+.bar .fl{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--holo2),var(--holo));transition:width .6s ease}
+.bar.b .fl{background:var(--win)}.bar.x .fl{background:var(--lose)}
+.bar .v{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-weight:700}
+.split{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);color:var(--mut);font-size:15px}
+.split b{color:var(--ink)}
+
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(94,242,255,.12);text-align:center;white-space:nowrap}
+th{color:var(--holo);font-family:Rubik,sans-serif;font-weight:500}
+td:first-child,th:first-child{text-align:start;white-space:normal;min-width:10em}
+td.lo{color:var(--win);font-weight:700}
+td.hi{color:var(--lose)}
+tfoot td{font-weight:700;font-size:15px;border-bottom:0}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:560px){#stage{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.8em minmax(0,1fr) 4.8em;font-size:14px}.verdict{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card,.holo.scan .card::after{animation:none}#drone,.bar .fl{transition:none}}
+
+.sug{position:relative}
+#sg{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:5;list-style:none;margin:0;padding:6px;background:#071426;border:1px solid var(--holo);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);max-height:340px;overflow:auto}
+#sg:empty{display:none}
+#sg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+#sg li[aria-selected=true],#sg li:hover{background:rgba(94,242,255,.12)}
+#sg small,.meta{color:var(--mut);font-size:13px}
+#sg .pr{direction:ltr;font-weight:700;color:var(--holo);font-size:14px}
+.card .miss{color:#ffcf5c}
+.status{color:var(--mut);font-size:14px;margin:8px 0 0}
+#load{height:4px;border-radius:2px;background:rgba(94,242,255,.1);overflow:hidden;margin-top:14px}
+#load i{display:block;height:100%;width:0;background:var(--holo)}
+#list .px{direction:ltr;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header id="hero" class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>איפה העגלה שלך הכי זולה</h1>
+    <p>מחירים אמיתיים מקובצי שקיפות המחירים של הרשתות, מתעדכנים כל בוקר. מכניסים מוצרים, וההולוגרמות סורקות את חנויות האונליין.</p>
+    <p class="status" id="st">טוען מחירים…</p>
+    <div id="load"><i id="ld"></i></div>
+   </div>
+  </div>
+  <div id="stage"><div id="drone"></div></div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap grid">
+  <section class="panel" aria-labelledby="h-cart">
+   <h2 id="h-cart">העגלה שלי</h2>
+   <form id="f" autocomplete="off" class="sug">
+    <input id="q" placeholder="חפש מוצר: חלב 3%, במבה, קוטג׳…" aria-label="חפש מוצר" role="combobox" aria-controls="sg" aria-expanded="false" disabled>
+    <button id="add" type="submit">הוסף</button>
+    <ul id="sg" role="listbox"></ul>
+   </form>
+   <p id="msg" role="status"></p>
+   <p class="lbl">חיפוש מהיר</p>
+   <div class="chips" id="chips"></div>
+   <ul id="list"></ul>
+   <div class="row">
+    <label class="tg"><input type="checkbox" id="ship" checked> כולל דמי משלוח</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button id="clr" type="button">נקה</button>
+     <button id="go" type="button">סרוק סופרים</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-res">
+   <h2 id="h-res">תוצאות ההשוואה</h2>
+   <div id="res"><p class="empty">הוסף מוצרים כדי להשוות.</p></div>
+  </section>
+ </div>
+</main>
+
+<section class="band" aria-labelledby="h-tab">
+ <div class="wrap">
+  <h2 id="h-tab">מחיר כל מוצר בכל רשת</h2>
+  <div class="scroll"><table id="tab"></table></div>
+  <p class="note">המחירים הם מחירי המדף של חנות האונליין של כל רשת, כפי שפורסמו לפי חוק שקיפות המחירים. מבצעים ומחירי מועדון לא נכללים. דמי המשלוח משוערים ומשתנים לפי אזור וסכום הזמנה.</p>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">ירוק = המחיר הזול ביותר למוצר, אדום = היקר ביותר. העגלה נשמרת בדפדפן שלך.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=v=>'₪'+v.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const norm=s=>s.toLowerCase().replace(/[׳'"״`.,()\-]/g,' ').replace(/\s+/g,' ').trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='holoCartReal.v1';
+let D=null,S=[],idx={},N=[],cart={},undo=null,sel=-1,hits=[];
+try{cart=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){cart={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
+const QUICK=['חלב 3%','לחם','ביצים','קוטג','במבה','חזה עוף','קפה','טחינה','נייר טואלט'];
+$('chips').innerHTML=QUICK.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join('');
+
+const price=(code,ci)=>{const i=idx[code];return i==null?null:D.prices[ci][i]};
+
+async function load(){
+ const r=await fetch('data.json',{cache:'no-cache'});
+ if(!r.ok)throw new Error(r.status);
+ const total=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+  $('ld').style.width=total?(got/total*100)+'%':Math.min(95,got/2e4)+'%';
+  $('st').textContent=`טוען מחירים… ${(got/1048576).toFixed(1)} MB`}
+ const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+ D=JSON.parse(new TextDecoder().decode(buf));
+ S=D.chains;D.items.forEach((it,i)=>{idx[it[0]]=i});N=D.items.map(it=>norm(it[1]));
+ for(const k of Object.keys(cart))if(idx[k]==null)delete cart[k];
+ $('load').hidden=true;
+ const upd=S.map(s=>s.updated).sort().pop();
+ $('st').textContent=`${D.items.length.toLocaleString('he-IL')} מוצרים מ-${S.length} רשתות · עודכן ${upd.split('-').reverse().join('.')}`+(S.some(s=>s.stale)?' · חלק מהרשתות לא התעדכנו היום':'');
+ $('q').disabled=false;
+ $('stage').style.gridTemplateColumns=`repeat(${Math.min(4,S.length)},minmax(0,280px))`;
+ $('stage').insertAdjacentHTML('beforeend',S.map((s,i)=>`<div class="holo" id="h-${esc(s.id)}" style="--i:${i}"><div class="card"><b>${esc(s.name)}</b><span class="tot">—</span><small>ממתין לסריקה</small></div><div class="proj"></div><div class="pad"></div></div>`).join(''));
+ renderList();scan();
+}
+
+function search(q){
+ const t=norm(q).split(' ').filter(Boolean);if(!t.length)return[];
+ const out=[];
+ for(let i=0;i<N.length&&out.length<400;i++){if(t.every(w=>N[i].includes(w)))out.push(i)}
+ const cnt=i=>D.prices.reduce((a,p)=>a+(p[i]!=null),0);
+ return out.map(i=>({i,c:cnt(i),l:N[i].length,st:N[i].startsWith(t[0])})).sort((a,b)=>b.c-a.c||b.st-a.st||a.l-b.l).slice(0,12).map(x=>x.i);
+}
+function showSug(){
+ hits=search($('q').value);sel=hits.length?0:-1;
+ $('q').setAttribute('aria-expanded',hits.length?'true':'false');
+ $('sg').innerHTML=hits.map((i,k)=>{const ps=D.prices.map(p=>p[i]).filter(v=>v!=null),lo=Math.min(...ps),hi=Math.max(...ps);
+  return `<li role="option" data-i="${i}" aria-selected="${k==sel}"><div>${esc(D.items[i][1])}<br><small>${esc(D.items[i][2])} · נמכר ב-${ps.length} מתוך ${S.length} רשתות</small></div><span class="pr">${lo==hi?fmt(lo):fmt(lo)+'–'+fmt(hi)}</span></li>`}).join('');
+}
+function pick(i){const c=D.items[i][0];cart[c]=(cart[c]||0)+1;undo=null;$('q').value='';$('sg').innerHTML='';$('msg').textContent='';save();renderList();scan()}
+
+function totals(){
+ const ship=$('ship').checked,codes=Object.keys(cart);
+ return S.map((s,ci)=>{let t=0,miss=0;for(const c of codes){const p=price(c,ci);if(p==null)miss++;else t+=p*cart[c]}
+  const items=t;if(ship&&t>0)t+=s.ship;return{...s,ci,t:Math.round(t*100)/100,items,miss}});
+}
+function rank(T){
+ const full=T.filter(s=>!s.miss).sort((a,b)=>a.t-b.t);
+ return{full,rest:T.filter(s=>s.miss).sort((a,b)=>a.miss-b.miss||a.t-b.t)};
+}
+function renderList(){
+ const e=Object.entries(cart);
+ $('list').innerHTML=e.length?e.map(([c,q])=>{const it=D.items[idx[c]];return`<li><div class="nm">${esc(it[1])}<small>${esc(it[2])}</small></div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button></li>`}).join(''):`<li class="empty">העגלה ריקה. חפש מוצר למעלה.</li>`;
+ $('clr').textContent=undo&&!e.length?'בטל ניקוי':'נקה';
+}
+function renderRes(){
+ const codes=Object.keys(cart);
+ if(!codes.length){$('res').innerHTML='<p class="empty">הוסף מוצרים כדי להשוות.</p>';$('tab').innerHTML='';return}
+ const T=totals(),{full,rest}=rank(T),R=[...full,...rest],max=Math.max(...T.map(s=>s.t));
+ let head='';
+ if(full.length>=2){const b=full[0],w=full[full.length-1],gap=w.t-b.t;
+  head=`<div class="verdict"><div class="vt w"><p>העגלה הכי זולה</p><h3>${esc(b.name)}</h3><div class="big">${fmt(b.t)}</div></div><div class="vt l"><p>העגלה הכי יקרה</p><h3>${esc(w.name)}</h3><div class="big">${fmt(w.t)}</div></div></div><p class="gap">חיסכון של <b>${fmt(gap)}</b> (${Math.round(gap/w.t*100)}%) אם קונים ב${esc(b.name)} במקום ב${esc(w.name)}.</p>`}
+ else if(full.length==1){head=`<div class="verdict"><div class="vt w"><p>${S.length>1?'הרשת היחידה שיש בה את כל העגלה':'מחיר העגלה'}</p><h3>${esc(full[0].name)}</h3><div class="big">${fmt(full[0].t)}</div></div></div>`}
+ else head='<p class="gap">אף רשת לא מוכרת את כל המוצרים בעגלה. נסה להחליף מוצר במוצר דומה.</p>';
+ if(S.length<2)head+='<p class="meta">כרגע נטענו מחירים מרשת אחת בלבד, ולכן אין עדיין השוואה.</p>';
+ const ship=$('ship').checked;
+ $('res').innerHTML=head+`<div class="bars">${R.map(s=>`<div class="bar ${full.length>1&&s===full[0]?'b':full.length>1&&s===full[full.length-1]?'x':''}"><span>${esc(s.name)}</span><div class="tr"><div class="fl" style="width:${(s.t/max*100).toFixed(1)}%"></div></div><span class="v">${fmt(s.t)}</span></div>${s.miss?`<p class="meta" style="margin:-4px 0 4px">חסרים ${s.miss} מוצרים ב${esc(s.name)}, הסכום בלעדיהם</p>`:''}`).join('')}</div>`;
+ const rows=codes.map(c=>{const v=S.map((s,ci)=>price(c,ci)),ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),q=cart[c];
+  return`<tr><td>${esc(D.items[idx[c]][1])} <span style="color:var(--mut)">×${q}</span></td>${v.map(x=>x==null?'<td style="color:var(--mut)">אין</td>':`<td class="${ok.length>1&&x==lo?'lo':ok.length>1&&x==hi?'hi':''}">${fmt(x*q)}</td>`).join('')}</tr>`}).join('');
+ $('tab').innerHTML=`<thead><tr><th>מוצר</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows}${ship?`<tr><td>דמי משלוח (משוער)</td>${S.map(s=>`<td>${fmt(s.ship)}</td>`).join('')}</tr>`:''}</tbody><tfoot><tr><td>סה״כ</td>${T.map(s=>`<td>${fmt(s.t)}</td>`).join('')}</tr></tfoot>`;
+}
+let scanning=0;
+async function scan(){
+ if(!D)return;
+ const id=++scanning,T=totals(),n=Object.keys(cart).length,{full}=rank(T),st=$('stage'),dr=$('drone');
+ document.querySelectorAll('.holo').forEach(h=>{h.classList.remove('best','worst','scan');h.querySelector('.tot').textContent='—';h.querySelector('small').textContent=n?'ממתין לסריקה':'עגלה ריקה'});
+ renderRes();if(!n)return;
+ dr.style.opacity=reduce?0:1;
+ for(const s of T){
+  if(id!==scanning)return;
+  const h=$('h-'+s.id),c=h.querySelector('.card'),r=c.getBoundingClientRect(),sr=st.getBoundingClientRect(),el=h.querySelector('.tot'),sm=h.querySelector('small');
+  dr.style.transform=`translate(${r.left-sr.left+r.width/2-11}px,${r.top-sr.top-30}px)`;
+  h.classList.add('scan');sm.textContent='סורק…';sm.classList.remove('miss');
+  if(!reduce){const t0=performance.now();await new Promise(res=>{const f=now=>{const k=Math.min(1,(now-t0)/420);el.textContent=fmt(s.t*k);k<1&&id===scanning?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+  el.textContent=fmt(s.t);h.classList.remove('scan');
+  if(s.miss){sm.textContent=`חסרים ${s.miss}`;sm.classList.add('miss')}else sm.textContent='נסרק';
+ }
+ if(id!==scanning)return;
+ dr.style.opacity=0;
+ if(full.length>=2){const b=full[0],w=full[full.length-1];
+  $('h-'+b.id).classList.add('best');$('h-'+b.id).querySelector('small').textContent='הכי זולה';
+  $('h-'+w.id).classList.add('worst');$('h-'+w.id).querySelector('small').textContent='הכי יקרה'}
+}
+function change(){save();renderList();scan()}
+
+$('q').addEventListener('input',showSug);
+$('q').addEventListener('keydown',e=>{
+ if(!hits.length)return;
+ if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+hits.length)%hits.length;
+  [...$('sg').children].forEach((li,k)=>li.setAttribute('aria-selected',k==sel));$('sg').children[sel].scrollIntoView({block:'nearest'})}
+ else if(e.key=='Escape'){$('sg').innerHTML='';hits=[]}
+});
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!D)return;
+ if(sel>=0&&hits[sel]!=null)pick(hits[sel]);else if($('q').value.trim())$('msg').textContent='לא נמצא מוצר כזה. נסה מילה אחרת.'});
+$('sg').addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i)});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#f'))$('sg').innerHTML='';
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.s&&D){$('q').value=d.s;showSug();$('q').focus()}
+ else if(d.pl){cart[d.pl]++;change()}
+ else if(d.m){cart[d.m]--;if(cart[d.m]<1)delete cart[d.m];change()}
+ else if(d.d){delete cart[d.d];change()}
+});
+$('clr').addEventListener('click',()=>{if(undo&&!Object.keys(cart).length){cart=undo;undo=null}else{undo={...cart};cart={}}change()});
+$('go').addEventListener('click',scan);
+$('ship').addEventListener('change',scan);
+load().catch(e=>{$('st').textContent='לא הצלחתי לטעון את המחירים. נסה לרענן את הדף.';console.error(e)});
+}
+</script>
+</body>
+</html>
