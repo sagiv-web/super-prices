@@ -60,6 +60,9 @@ h1 .l:nth-child(2)>span{animation-delay:.12s}
 h1 .l:nth-child(3)>span{animation-delay:.24s;color:var(--y)}
 @keyframes up{from{transform:translateY(105%)}to{transform:none}}
 .lead{font-size:clamp(17px,1.5vw,19px);max-width:36ch;margin:16px 0 0;color:#33454F}
+.demo{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.demo button{min-height:54px;font-size:17px;font-weight:900;padding:0 22px;border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+.demo span{font-size:14px;color:var(--mut);max-width:26ch}
 .save{margin-top:26px;border-top:2px solid var(--ink);padding-top:16px}
 .save p{margin:0;font-weight:700;font-size:15px}
 .odo{display:flex;direction:ltr;justify-content:flex-end;font:900 clamp(64px,10vw,132px)/1 Heebo,sans-serif;letter-spacing:-3px;color:var(--red);height:1em;overflow:hidden;margin:6px 0 8px}
@@ -219,6 +222,7 @@ footer a{color:var(--y)}
   <div>
    <h1><span class="l"><span>אותה עגלה.</span></span><span class="l"><span>מחיר אחר</span></span><span class="l"><span>בכל רשת.</span></span></h1>
    <p class="lead">מחירים אמיתיים מקובצי שקיפות המחירים של הרשתות, כולל מבצעים, מתעדכנים כל בוקר. הכניסו את הקניות ותראו מי לוקח מכם יותר.</p>
+   <div class="demo"><button type="button" id="demo" class="pri">נסו עגלה לדוגמה: 50 מוצרים שכולנו קונים</button><span>חלב, לחם, קוטג׳, במבה, קפה, נייר טואלט ועוד. בלחיצה אחת.</span></div>
    <div class="save">
     <p>ההפרש על העגלה שלכם</p>
     <div class="odo" id="odo" aria-live="polite"></div>
@@ -310,6 +314,7 @@ const KEY='holoCartReal.v1',SVK='savedCarts.v1';
 let D=null,H=null,S=[],idx={},N=[],cart={},undo=null,sel=-1,hits=[];
 try{cart=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){cart={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
+const SAMPLE='7290004131074:3 7290000042435 7290018500361:2 7290002065555 7290011194246:2 7290000047621 7290004122270 7290004125455 7290105368904 7290116932033 7290006664532:4 72940761:4 7290003029792 7290000066318:2 7290000066141 7290000178721 7290000170053:2 7290118427322 7290000176420 7290005201882 7290000345260 7290003643387 7290000211985 7290000060880:2 7290000060903 7290002374640 7290018989333 7290015039338 7290000208329 7290106576513 7290011800840 7290000072623 7290000111186 7290000416021 7290000523224 7290008409551 7290000364872 7290110114855 7290110115364 7290110114961 7290000188355 7290000190853 7290111346347 8001090184375 7290016509786 7290019014614 7290000288017 7290015366663 8700216527941 7290111344527'.split(' ').map(x=>x.split(':'));
 const QUICK=['חלב 3%','לחם','ביצים','קוטג','במבה','חזה עוף','קפה','טחינה','נייר טואלט'];
 $('chips').innerHTML=QUICK.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join('');
 
@@ -466,6 +471,11 @@ function scan(mode){
  };
  requestAnimationFrame(frame);
 }
+function demo(){if(!D)return;const had=Object.keys(cart).length;if(had)undo={...cart};cart={};
+ for(const[c,q]of SAMPLE)if(idx[c]!=null)cart[c]=+(q||1);
+ save();renderList();$('msg').textContent=had?'העגלה הקודמת שלכם הוחלפה בעגלה לדוגמה. אפשר לשמור עגלות בשם כדי לא לאבד אותן.':'';
+ $('board').closest('.bd').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});setTimeout(()=>scan('start'),reduce?0:450)}
+$('demo').addEventListener('click',demo);
 $('again').addEventListener('click',()=>{if(!Object.keys(cart).length){$('msg').textContent='הוסיפו מוצרים כדי שיהיה על מה להתחרות.';return}scan('start')});
 let rzw=innerWidth;addEventListener('resize',()=>{if(D&&innerWidth!==rzw){rzw=innerWidth;scan('still')}});
 
@@ -509,7 +519,7 @@ function renderList(){
  $('list').innerHTML=e.length?e.map(([c,q])=>{const it=D.items[idx[c]];
   const sale=S.map((s,ci)=>[s,promo(c,ci)]).filter(x=>x[1]).sort((a,b)=>a[1][0]-b[1][0])[0];
   const alt=altFor(c);
-  return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small>${sale?`<span class="badge">מבצע ב${esc(sale[0].name)}: ${esc(sale[1][2]||'')}</span>`:''}</div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button>${alt?`<div class="alt">חלופה זולה: <b>${esc(D.items[alt.j][1])}</b> <span>זולה ב-${fmt(alt.save)} בממוצע</span><button type="button" data-sw="${esc(c)}" data-to="${esc(D.items[alt.j][0])}">החליפו</button></div>`:''}</li>`}).join(''):`<li class="empty">העגלה ריקה. חפשו מוצר או ייבאו רשימה.</li>`;
+  return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small>${sale?`<span class="badge">מבצע ב${esc(sale[0].name)}: ${esc(sale[1][2]||'')}</span>`:''}</div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button>${alt?`<div class="alt">חלופה זולה: <b>${esc(D.items[alt.j][1])}</b> <span>זולה ב-${fmt(alt.save)} בממוצע</span><button type="button" data-sw="${esc(c)}" data-to="${esc(D.items[alt.j][0])}">החליפו</button></div>`:''}</li>`}).join(''):`<li class="empty">העגלה ריקה. חפשו מוצר, ייבאו רשימה, או <button type="button" data-demo="1" class="pri" style="min-height:38px">נסו עגלה לדוגמה</button></li>`;
  $('clr').textContent=undo&&!e.length?'בטל ניקוי':'נקה';fillImgs($('list'));
 }
 
@@ -610,6 +620,7 @@ document.addEventListener('click',e=>{
  else if(d.d){delete cart[d.d];change()}
  else if(d.sw){const q=cart[d.sw];delete cart[d.sw];cart[d.to]=(cart[d.to]||0)+q;change()}
  else if(d.ld){const s=getSaved()[+d.ld];if(s){undo={...cart};cart={};for(const k in s.cart)if(idx[k]!=null)cart[k]=s.cart[k];change()}}
+ else if(d.demo)demo();
  else if(d.rm){const v=getSaved();v.splice(+d.rm,1);setSaved(v);renderSaved()}
 });
 $('clr').addEventListener('click',()=>{if(undo&&!Object.keys(cart).length){cart=undo;undo=null}else{undo={...cart};cart={}}change()});
