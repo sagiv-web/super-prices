@@ -282,14 +282,16 @@ function showSug(){
 }
 function pick(i){const c=D.items[i][0];cart[c]=(cart[c]||0)+1;undo=null;$('q').value='';$('sg').innerHTML='';$('msg').textContent='';save();renderList();scan()}
 
+// A product a chain doesn't sell is priced at its average in the chains that do,
+// so every chain is ranked on the same cart. A chain missing over half the cart is left out.
 function totals(){
  const ship=$('ship').checked,codes=Object.keys(cart);
- return S.map((s,ci)=>{let t=0,miss=0;for(const c of codes){const p=price(c,ci);if(p==null)miss++;else t+=p*cart[c]}
-  const items=t;if(ship&&t>0&&s.ship)t+=s.ship;return{...s,ci,t:Math.round(t*100)/100,items,miss}});
+ const avg={};for(const c of codes){const v=S.map((s,ci)=>price(c,ci)).filter(x=>x!=null);avg[c]=v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+ return S.map((s,ci)=>{let t=0,miss=0,real=0;for(const c of codes){const p=price(c,ci);if(p==null){miss++;t+=avg[c]*cart[c]}else{t+=p*cart[c];real+=p*cart[c]}}
+  const items=t;if(ship&&t>0&&s.ship)t+=s.ship;return{...s,ci,t:Math.round(t*100)/100,items,real,miss,out:codes.length>0&&miss>codes.length/2}});
 }
 function rank(T){
- const full=T.filter(s=>!s.miss).sort((a,b)=>a.t-b.t);
- return{full,rest:T.filter(s=>s.miss).sort((a,b)=>a.miss-b.miss||a.t-b.t)};
+ return{full:T.filter(s=>!s.out).sort((a,b)=>a.t-b.t),rest:T.filter(s=>s.out).sort((a,b)=>a.miss-b.miss)};
 }
 function renderList(){
  const e=Object.entries(cart);
@@ -311,12 +313,13 @@ function renderRes(){
  if(!codes.length){$('tab').innerHTML='';$('verd').innerHTML='<span class="big">₪0</span><span>הוסיפו מוצרים לעגלה, ותראו כמה כל רשת לוקחת מכם.</span>';return}
  const T=totals(),{full}=rank(T);
  if(full.length>=2){const b=full[0],w=full[full.length-1],gap=w.t-b.t;
-  $('verd').innerHTML=`<span class="big">${fmt(gap)}</span><span>זה ההפרש על אותה עגלה בדיוק: ${esc(b.name)} ${fmt(b.t)} מול ${esc(w.name)} ${fmt(w.t)}. ${Math.round(gap/w.t*100)}% יותר, על כלום.</span>`}
- else if(full.length==1)$('verd').innerHTML=`<span class="big">${fmt(full[0].t)}</span><span>רק ב${esc(full[0].name)} יש את כל העגלה. בשאר הרשתות חסרים מוצרים.</span>`;
+  const est=full.some(s=>s.miss);
+  $('verd').innerHTML=`<span class="big">${fmt(gap)}</span><span>זה ההפרש על אותה עגלה בדיוק: ${esc(b.name)} ${fmt(b.t)} מול ${esc(w.name)} ${fmt(w.t)}. ${Math.round(gap/w.t*100)}% יותר, על כלום.${est?' מוצרים שחסרים ברשת מסוימת חושבו לפי הממוצע ברשתות האחרות.':''}</span>`}
+ else if(full.length==1)$('verd').innerHTML=`<span class="big">${fmt(full[0].t)}</span><span>רק ב${esc(full[0].name)} יש את רוב העגלה. בשאר הרשתות חסרים יותר מחצי מהמוצרים.</span>`;
  else $('verd').innerHTML='<span class="big">?</span><span>אף רשת לא מוכרת את כל המוצרים בעגלה. החליפו מוצר במוצר דומה.</span>';
  const rows=codes.map(c=>{const v=S.map((s,ci)=>price(c,ci)),ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),q=cart[c];
   return`<tr><td>${esc(D.items[idx[c]][1])} <span class="mut">×${q}</span></td>${v.map(x=>x==null?'<td class="mut">אין</td>':`<td class="${ok.length>1&&x==lo?'lo':ok.length>1&&x==hi?'hi':''}">${fmt(x*q)}</td>`).join('')}</tr>`}).join('');
- $('tab').innerHTML=`<thead><tr><th>מוצר</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows}${ship?`<tr><td>דמי משלוח (משוער)</td>${S.map(s=>`<td>${s.ship?fmt(s.ship):'—'}</td>`).join('')}</tr>`:''}</tbody><tfoot><tr><td>סה״כ</td>${T.map(s=>`<td>${fmt(s.t)}</td>`).join('')}</tr></tfoot>`;
+ $('tab').innerHTML=`<thead><tr><th>מוצר</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows}${ship?`<tr><td>דמי משלוח (משוער)</td>${S.map(s=>`<td>${s.ship?fmt(s.ship):'—'}</td>`).join('')}</tr>`:''}</tbody><tfoot><tr><td>סה״כ${T.some(s=>s.miss)?' (מוצרים חסרים לפי הממוצע)':''}</td>${T.map(s=>`<td>${s.miss?'~':''}${fmt(s.t)}</td>`).join('')}</tr></tfoot>`;
 }
 let scanning=0;
 function scan(){
@@ -325,12 +328,12 @@ function scan(){
  renderRes();
  $('board').style.height=S.length*h+'px';
  R.forEach((s,k)=>{const li=$('r-'+s.id);li.className='';
-  li.querySelector('.rk').textContent=n?(s.miss?'–':k+1):'';
+  li.querySelector('.rk').textContent=n?(s.out?'–':k+1):'';
   li.querySelector('.tr i').style.width=n?(s.t/max*100).toFixed(1)+'%':'0';
-  li.querySelector('small').textContent=!n?'':s.miss?`חסרים ${s.miss} מוצרים, הסכום בלעדיהם`:(s.note||'');
-  li.querySelector('.df').textContent=n&&full.length>1&&!s.miss&&k>0?`+${fmt(s.t-full[0].t)}`:'';
+  li.querySelector('small').textContent=!n?'':s.out?`חסרים ${s.miss} מתוך ${n} מוצרים, לא נכללת בדירוג`:s.miss?`${s.miss==1?'מוצר אחד שאין ברשת חושב':s.miss+' מוצרים שאין ברשת חושבו'} לפי הממוצע${s.note?' · '+s.note:''}`:(s.note||'');
+  li.querySelector('.df').textContent=n&&full.length>1&&!s.out&&k>0?`+${fmt(s.t-full[0].t)}`:'';
   li.querySelector('.stamp').textContent='';
-  if(s.miss)li.classList.add('miss');
+  if(s.out)li.classList.add('miss');
   const el=li.querySelector('.tot');
   if(!n){el.textContent='—';li.style.top=S.indexOf(S.find(x=>x.id==s.id))*h+'px';return}
   if(reduce)el.textContent=fmt(s.t);else{const from=parseFloat(el.dataset.v||0),t0=performance.now();
