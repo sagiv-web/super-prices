@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>השוואת עגלת סופר</title>
-<meta name="claude:search" content="כלי להשוואת מחירי עגלת קניות בין רשתות סופרמרקט בישראל לפי קובצי שקיפות המחירים, נגד יוקר המחיה. מחפשים מוצרים או מייבאים רשימה מצילום מסך, ורואים מרוץ של הרשתות מהזולה ליקרה, מבצעים, עגלה מפוצלת, חלופות זולות, מדד יוקר מחיה ומוצרים שהתייקרו. עיצוב בצבעי שמנת, כחול-אפור כהה וכתום עם לוגו שגיב רוט.">
-<meta name="description" content="השוואת מחירי עגלת קניות בין רשתות הסופרמרקט אונליין בישראל, לפי קובצי שקיפות המחירים, מתעדכן כל יום.">
+<title>המירוץ לסופר</title>
+<meta name="claude:search" content="המירוץ לסופר: כלי להשוואת מחירי עגלת קניות בהזמנה אונליין בין רשתות סופרמרקט בישראל לפי קובצי שקיפות המחירים, נגד יוקר המחיה. מחפשים מוצרים או מייבאים רשימה מצילום מסך, ורואים מרוץ של הרשתות מהזולה ליקרה, מבצעים, עגלה מפוצלת, חלופות זולות, מדד יוקר מחיה ומוצרים שהתייקרו. עיצוב בצבעי שמנת, כחול-אפור כהה וכתום עם לוגו שגיב רוט.">
+<meta name="description" content="המירוץ לסופר: השוואת מחירי עגלת קניות בהזמנה אונליין בין רשתות הסופרמרקט בישראל, לפי קובצי שקיפות המחירים, מתעדכן כל יום.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +60,10 @@ h1 .l:nth-child(2)>span{animation-delay:.12s}
 h1 .l:nth-child(3)>span{animation-delay:.24s;color:var(--y)}
 @keyframes up{from{transform:translateY(105%)}to{transform:none}}
 .lead{font-size:clamp(17px,1.5vw,19px);max-width:36ch;margin:16px 0 0;color:#33454F}
+.eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px}
+.eyebrow b{font:900 clamp(22px,2.4vw,28px)/1 Rubik,Heebo,sans-serif;background:var(--ink);color:var(--bg);padding:9px 16px 10px;border-radius:12px;box-shadow:4px 4px 0 var(--y)}
+.eyebrow b::after{content:" 🏁"}
+.eyebrow span{font-weight:900;font-size:15px;border:2px solid var(--ink);border-radius:99px;padding:5px 12px;background:#fff}
 .demo{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .demo button{min-height:54px;font-size:17px;font-weight:900;padding:0 22px;border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
 .demo span{font-size:14px;color:var(--mut);max-width:26ch}
@@ -220,9 +224,10 @@ footer a{color:var(--y)}
 <header id="hero" class="band">
  <div class="wrap hg">
   <div>
+   <p class="eyebrow"><b>המירוץ לסופר</b><span>מחירי הזמנה באונליין</span></p>
    <h1><span class="l"><span>אותה עגלה.</span></span><span class="l"><span>מחיר אחר</span></span><span class="l"><span>בכל רשת.</span></span></h1>
-   <p class="lead">מחירים אמיתיים מקובצי שקיפות המחירים של הרשתות, כולל מבצעים, מתעדכנים כל בוקר. הכניסו את הקניות ותראו מי לוקח מכם יותר.</p>
-   <div class="demo"><button type="button" id="demo" class="pri">נסו עגלה לדוגמה: 50 מוצרים שכולנו קונים</button><span>חלב, לחם, קוטג׳, במבה, קפה, נייר טואלט ועוד. בלחיצה אחת.</span></div>
+   <p class="lead">משווים כמה תעלה אותה הזמנה באתרי הקניות של הרשתות. מחירים אמיתיים מקובצי שקיפות המחירים, כולל מבצעים ומשלוח, מתעדכנים כל בוקר.</p>
+   <div class="demo"><button type="button" id="demo" class="pri">נסו עגלה אקראית: 50 מוצרים שכולנו קונים</button><span>חלב, לחם, קוטג׳, קפה, נייר טואלט ועוד. כל לחיצה מגרילה עגלה אחרת.</span></div>
    <div class="save">
     <p>ההפרש על העגלה שלכם</p>
     <div class="odo" id="odo" aria-live="polite"></div>
@@ -280,7 +285,7 @@ footer a{color:var(--y)}
  <div class="wrap">
   <h2 id="h-tab">מחיר כל מוצר בכל רשת</h2>
   <div class="scroll"><table id="tab"></table></div>
-  <p class="note">* ברשתות המסומנות בכוכבית אין קובץ מחירים לחנות האונליין, ולכן מוצגים מחירי סניף. המחירים והמבצעים כפי שפורסמו לפי חוק שקיפות המחירים. מבצעי מועדון וקופונים לא נכללים. דמי המשלוח משוערים.</p>
+  <p class="note">המחירים הם של חנויות האונליין של הרשתות, כלומר מה שמשלמים בהזמנה דרך האתר או האפליקציה. * ביוחננוף אין קובץ נפרד לאונליין, ולכן מוצגים מחירי הסניף שממנו יוצאות ההזמנות. המחירים והמבצעים כפי שפורסמו לפי חוק שקיפות המחירים. מבצעי מועדון וקופונים לא נכללים. דמי המשלוח משוערים.</p>
  </div>
 </section>
 <dialog id="imp" aria-labelledby="impH">
@@ -314,7 +319,9 @@ const KEY='holoCartReal.v1',SVK='savedCarts.v1';
 let D=null,H=null,S=[],idx={},N=[],cart={},undo=null,sel=-1,hits=[];
 try{cart=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){cart={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
-const SAMPLE='7290004131074:3 7290000042435 7290018500361:2 7290002065555 7290011194246:2 7290000047621 7290004122270 7290004125455 7290105368904 7290116932033 7290006664532:4 72940761:4 7290003029792 7290000066318:2 7290000066141 7290000178721 7290000170053:2 7290118427322 7290000176420 7290005201882 7290000345260 7290003643387 7290000211985 7290000060880:2 7290000060903 7290002374640 7290018989333 7290015039338 7290000208329 7290106576513 7290011800840 7290000072623 7290000111186 7290000416021 7290000523224 7290008409551 7290000364872 7290110114855 7290110115364 7290110114961 7290000188355 7290000190853 7290111346347 8001090184375 7290016509786 7290019014614 7290000288017 7290015366663 8700216527941 7290111344527'.split(' ').map(x=>x.split(':'));
+// sample cart pool: '!' marks basics every family buys; the rest is drawn at random, and so is the brand in each category
+const POOL=`!חלב|7290004131074:3 7290000042435:3;!לחם|7290018500361:2 7290017304885:2 7290004685195:2;!קוטג׳|7290011194246:2 7290004127077:2 7290002868996:2;!גבינה לבנה|7290000047621 7290000048185 7290010945481;!גבינה צהובה|7290004122270 7290000057118 7290110323301;!חמאה|7290116932033 7290108503746;!קפה|7290000176420 7290000061764 4607001779698;!סוכר|7290003643387;!אורז|7290000211985 7290003643004 7290000211169;!פסטה|7290000060880:2 8076808150072:2 8076800195057:2;!שמן|7290002374640 7290000144474;!נייר טואלט|7290000190853 7290108359213;!נוזל כלים|8001090184375 8001090184412;לחמניות|7290002065555 7290004033361 7290004685447;פיתות|7290020216311 7290010777488;שמנת חמוצה|7290004125455 7290000041858;שמנת מתוקה|7290105368904;יוגורט|7290006664532:4 7290006664693:4 7290005839078 7290110324551;מילקי|72940761:4 7290105368331:4 72940754:4;שוקו|7290003029792 7290102398560;אשל|7290004125400:2;במבה|7290000066318:2 7290105693341 7290000066295:3;ביסלי|7290000066141 7290000066172 7290115201727;תפוצ׳יפס|7290000178721 7290000178707:3;שוקולד|7290000170053:2 7290000170077:2 7290014761056;עוגיות|7290118427322 7290000313160 856591000109;קפה טורקי|7290005201882;תה|7290000345260 7290000347738;דגני בוקר|7290116537351 7290112355812;ממרח|7290000416021 80176800;פתיתים|7290000060903 7290100702611 7290000060576;קוסקוס|7290100702260 7290000064758;רסק|7290018989333;טונה|7290015039338 7290005287251 7290015039246;תירס|7290000208329 7290000209371;חומוס|7290106576513 7290106573819 7290003643714;טחינה|7290011800840;קטשופ|7290000072623 8715700419732;מיונז|7290000111186 7290000120836;מלח|7290000523224 7290000523125;דבש|7290002130567;ריבה|7290006374738;שניצל|7290008409551 7290019205807 7290008409124;נקניקיות|7290000364872 7290000530468;מים|7290110114855 7290000136844 7290000136868;קולה|7290110115364 7290110115418 7290011018832;מיץ|7290110114961 7290110115005 7290000525969;בירה|7290008464741 7290019398233;מגבות נייר|7290000188355 7290111346989;טישו|7290111346347 7290108353099;כביסה|7290016509786 7290112002136 7290108201437;מרכך|7290019014614;אקונומיקה|7290000288017 7290001791349;משחת שיניים|7290015366663 7290113560864;שמפו|8700216527941 7290112492449 7290117860045;חיתולים|7290000197425 7290000197548;מגבונים|7290111344206;שקיות אשפה|7290111344527 7290108350128`.split(';').map(l=>{const[c,codes]=l.split('|');return{must:c[0]=='!',cat:c.replace('!',''),opts:codes.split(' ').map(x=>x.split(':'))}});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const QUICK=['חלב 3%','לחם','ביצים','קוטג','במבה','חזה עוף','קפה','טחינה','נייר טואלט'];
 $('chips').innerHTML=QUICK.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join('');
 
@@ -472,8 +479,10 @@ function scan(mode){
  requestAnimationFrame(frame);
 }
 function demo(){if(!D)return;const had=Object.keys(cart).length;if(had)undo={...cart};cart={};
- for(const[c,q]of SAMPLE)if(idx[c]!=null)cart[c]=+(q||1);
+ const ok=g=>g.opts.filter(o=>idx[o[0]]!=null),must=POOL.filter(g=>g.must),rest=shuffle(POOL.filter(g=>!g.must));
+ for(const g of[...must,...rest]){if(Object.keys(cart).length>=50)break;const o=ok(g);if(!o.length)continue;const[c,q]=o[Math.floor(Math.random()*o.length)];cart[c]=+(q||1)}
  save();renderList();$('msg').textContent=had?'העגלה הקודמת שלכם הוחלפה בעגלה לדוגמה. אפשר לשמור עגלות בשם כדי לא לאבד אותן.':'';
+ $('demo').textContent='הגרילו עגלה אחרת';
  $('board').closest('.bd').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});setTimeout(()=>scan('start'),reduce?0:450)}
 $('demo').addEventListener('click',demo);
 $('again').addEventListener('click',()=>{if(!Object.keys(cart).length){$('msg').textContent='הוסיפו מוצרים כדי שיהיה על מה להתחרות.';return}scan('start')});
@@ -519,7 +528,7 @@ function renderList(){
  $('list').innerHTML=e.length?e.map(([c,q])=>{const it=D.items[idx[c]];
   const sale=S.map((s,ci)=>[s,promo(c,ci)]).filter(x=>x[1]).sort((a,b)=>a[1][0]-b[1][0])[0];
   const alt=altFor(c);
-  return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small>${sale?`<span class="badge">מבצע ב${esc(sale[0].name)}: ${esc(sale[1][2]||'')}</span>`:''}</div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button>${alt?`<div class="alt">חלופה זולה: <b>${esc(D.items[alt.j][1])}</b> <span>זולה ב-${fmt(alt.save)} בממוצע</span><button type="button" data-sw="${esc(c)}" data-to="${esc(D.items[alt.j][0])}">החליפו</button></div>`:''}</li>`}).join(''):`<li class="empty">העגלה ריקה. חפשו מוצר, ייבאו רשימה, או <button type="button" data-demo="1" class="pri" style="min-height:38px">נסו עגלה לדוגמה</button></li>`;
+  return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small>${sale?`<span class="badge">מבצע ב${esc(sale[0].name)}: ${esc(sale[1][2]||'')}</span>`:''}</div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button>${alt?`<div class="alt">חלופה זולה: <b>${esc(D.items[alt.j][1])}</b> <span>זולה ב-${fmt(alt.save)} בממוצע</span><button type="button" data-sw="${esc(c)}" data-to="${esc(D.items[alt.j][0])}">החליפו</button></div>`:''}</li>`}).join(''):`<li class="empty">העגלה ריקה. חפשו מוצר, ייבאו רשימה, או <button type="button" data-demo="1" class="pri" style="min-height:38px">הגרילו עגלה לדוגמה</button></li>`;
  $('clr').textContent=undo&&!e.length?'בטל ניקוי':'נקה';fillImgs($('list'));
 }
 
@@ -575,7 +584,7 @@ async function makeImage(){
  g.fillStyle='#F6EBD9';g.fillRect(0,0,W,1350);g.direction='rtl';g.textAlign='right';
  g.fillStyle='#24343D';g.font='800 40px Heebo';g.textAlign='left';g.direction='ltr';g.fillText('SAGIV ROTH',70,110);g.fillStyle='#F07842';g.fillText('.',70+g.measureText('SAGIV ROTH').width,110);
  g.direction='rtl';g.textAlign='right';g.fillStyle='#F07842';g.beginPath();g.roundRect(W-70-330,66,330,60,30);g.fill();g.fillStyle='#24343D';g.font='900 32px Heebo';g.fillText('נגד יוקר המחיה',W-100,108);
- g.fillStyle='#24343D';g.font='900 88px Rubik';g.fillText('אותה עגלה.',W-70,270);g.fillText('מחיר אחר בכל רשת.',W-70,370);
+ g.fillStyle='#F07842';g.font='900 96px Rubik';g.fillText('המירוץ לסופר',W-70,270);g.fillStyle='#24343D';g.font='900 60px Rubik';g.fillText('אותה הזמנה אונליין, מחיר אחר.',W-70,360);
  const gap=full.length>1?full[full.length-1].t-full[0].t:0;
  g.font='700 36px Heebo';g.fillText(`ההפרש על העגלה שלי (${Object.keys(cart).length} מוצרים)`,W-70,470);
  g.fillStyle='#D9443A';g.font='900 170px Heebo';g.direction='ltr';g.textAlign='right';g.fillText(fmt(gap),W-70,640);g.direction='rtl';
@@ -595,7 +604,7 @@ async function openShare(){
 $('shareBtn').addEventListener('click',openShare);$('shareBtn2').addEventListener('click',openShare);
 $('shDlB').addEventListener('click',()=>$('shDl').click());
 $('shX').addEventListener('click',()=>$('shd').close());
-$('shGo').addEventListener('click',async()=>{const file=new File([shBlob],'haagala-sheli.png',{type:'image/png'}),text='בדקתי איפה העגלה שלי הכי זולה: '+cartLink();
+$('shGo').addEventListener('click',async()=>{const file=new File([shBlob],'haagala-sheli.png',{type:'image/png'}),text='המירוץ לסופר: בדקתי איפה העגלה שלי הכי זולה באונליין '+cartLink();
  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text});else if(navigator.share)await navigator.share({text,url:cartLink()});else throw 0}
  catch(e){$('shMsg').textContent='השיתוף הישיר לא נתמך בדפדפן הזה. הורידו את התמונה ושתפו אותה מהגלריה.'}});
 
