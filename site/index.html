@@ -142,6 +142,7 @@ main{background:var(--soft);border-bottom:2px solid var(--ink)}
 #sg .pr{direction:ltr;font-weight:900;font-size:14px}
 #list{list-style:none;margin:0;padding:0}
 #list>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e6e0d6}
+#list li.more{display:block;padding:12px 0}#list li.more button{width:100%}
 #list .nm small{display:block;color:var(--mut);font-size:13px}
 .badge{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:700;background:var(--y2);color:#9a3f12;border-radius:6px;padding:1px 7px}
 .alt{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;background:#eef3ff;border:1px dashed var(--blue);border-radius:10px;padding:6px 10px}
@@ -498,7 +499,7 @@ function scan(mode){
  };
  requestAnimationFrame(frame);
 }
-function demo(){if(!D)return;const had=Object.keys(cart).length;if(had)undo={...cart};cart={};
+function demo(){if(!D)return;const had=Object.keys(cart).length;if(had)undo={...cart};cart={};listOpen=false;
  const ok=g=>g.opts.filter(o=>idx[o[0]]!=null),must=POOL.filter(g=>g.must),rest=shuffle(POOL.filter(g=>!g.must));
  for(const g of[...must,...rest]){if(Object.keys(cart).length>=50)break;const o=ok(g);if(!o.length)continue;const[c,q]=o[Math.floor(Math.random()*o.length)];cart[c]=+(q||1)}
  save();renderList();$('msg').textContent=had?'העגלה הקודמת שלכם הוחלפה בעגלה לדוגמה. אפשר לשמור עגלות בשם כדי לא לאבד אותן.':'';
@@ -547,7 +548,7 @@ function renderSplit(T,full){
   t+=ship?(A.ship||0)+(B.ship||0):0;
   if(!top||t<top.t)top={A,B,t,na,nb}}
  const gain=top?best.t-top.t:0;
- if(!top||gain<1){$('spH').textContent=`עגלה אחת ב${best.name} היא הכי משתלמת`;$('spB').innerHTML=`<p class="meta">חלוקה בין שתי רשתות לא חוסכת מספיק כדי לכסות ${ship?'משלוח נוסף':'את הטרחה'}.</p>`;return}
+ if(!top||gain<5){$('spH').textContent=`עגלה אחת ב${best.name} היא הכי משתלמת`;$('spB').innerHTML=`<p class="meta">חלוקה בין שתי רשתות לא חוסכת מספיק כדי לכסות ${ship?'משלוח נוסף':'את הטרחה'}.</p>`;return}
  const nm=c=>esc(D.items[idx[c]][1]);
  $('spH').textContent=`מפצלים בין ${top.A.name} ל${top.B.name}`;
  $('spB').innerHTML=`<div class="big">−${fmt(gain)}</div><p class="meta" style="margin:0">חיסכון נוסף לעומת עגלה אחת ב${esc(best.name)}${ship?', אחרי משלוח שני':''}.</p><div class="split-cols">${[[top.A,top.na],[top.B,top.nb]].map(([s,l])=>`<div><b>${esc(s.name)} · ${l.length} מוצרים</b><ul>${l.slice(0,5).map(c=>`<li>${nm(c)}</li>`).join('')}${l.length>5?`<li>ועוד ${l.length-5}</li>`:''}</ul></div>`).join('')}</div>`;
@@ -569,12 +570,14 @@ function altFor(code){
  return best&&{j:best.j,save:me.a-best.a};
 }
 
+let listOpen=false;
 function renderList(){
  const e=Object.entries(cart);
- $('list').innerHTML=e.length?e.map(([c,q])=>{const it=D.items[idx[c]];
+ const LIM=8,cut=e.length>LIM+2&&!listOpen;
+ $('list').innerHTML=e.length?(cut?e.slice(0,LIM):e).map(([c,q])=>{const it=D.items[idx[c]];
   const sale=S.map((s,ci)=>[s,promo(c,ci)]).filter(x=>x[1]).sort((a,b)=>a[1][0]-b[1][0])[0];
   const alt=altFor(c);
-  return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small>${sale?`<span class="badge">מבצע ב${esc(sale[0].name)}: ${esc(sale[1][2]||'')}</span>`:''}</div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button>${alt?`<div class="alt">חלופה זולה: <b>${esc(D.items[alt.j][1])}</b> <span>זולה ב-${fmt(alt.save)} בממוצע</span><button type="button" data-sw="${esc(c)}" data-to="${esc(D.items[alt.j][0])}">החליפו</button></div>`:''}</li>`}).join(''):`<li class="empty">העגלה ריקה. חפשו מוצר, ייבאו רשימה, או <button type="button" data-demo="1" class="pri" style="min-height:38px">הגרילו עגלה לדוגמה</button></li>`;
+  return`<li>${thumb(it)}<div class="nm">${esc(it[1])}<small>${esc(it[2])}</small>${sale?`<span class="badge">מבצע ב${esc(sale[0].name)}: ${esc(sale[1][2]||'')}</span>`:''}</div><div class="step"><button type="button" data-m="${esc(c)}" aria-label="פחות">−</button><span>${q}</span><button type="button" data-pl="${esc(c)}" aria-label="עוד">+</button></div><button type="button" class="del" data-d="${esc(c)}" aria-label="הסר">✕</button>${alt?`<div class="alt">חלופה זולה: <b>${esc(D.items[alt.j][1])}</b> <span>זולה ב-${fmt(alt.save)} בממוצע</span><button type="button" data-sw="${esc(c)}" data-to="${esc(D.items[alt.j][0])}">החליפו</button></div>`:''}</li>`}).join('')+(cut?`<li class="more"><button type="button" data-more="1">הצג את כל ${e.length} המוצרים</button></li>`:''):`<li class="empty">העגלה ריקה. חפשו מוצר, ייבאו רשימה, או <button type="button" data-demo="1" class="pri" style="min-height:38px">הגרילו עגלה לדוגמה</button></li>`;
  $('clr').textContent=undo&&!e.length?'בטל ניקוי':'נקה';fillImgs($('list'));
 }
 
@@ -676,6 +679,7 @@ document.addEventListener('click',e=>{
  else if(d.sw){const q=cart[d.sw];delete cart[d.sw];cart[d.to]=(cart[d.to]||0)+q;change()}
  else if(d.ld){const s=getSaved()[+d.ld];if(s){undo={...cart};cart={};for(const k in s.cart)if(idx[k]!=null)cart[k]=s.cart[k];change()}}
  else if(d.demo)demo();
+ else if(d.more){listOpen=true;renderList()}
  else if(d.rm){const v=getSaved();v.splice(+d.rm,1);setSaved(v);renderSaved()}
 });
 $('clr').addEventListener('click',()=>{if(undo&&!Object.keys(cart).length){cart=undo;undo=null}else{undo={...cart};cart={}}change()});
@@ -776,7 +780,9 @@ $('impOk').addEventListener('click',()=>{
 $('sales').addEventListener('change',()=>{renderList();scan()});
 $('ship').addEventListener('change',scan);
 // reveal on scroll + magnetic buttons
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+// threshold 0: a tall panel (a 50-item cart) can never be 12% on a phone screen
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -40px 0px'});
+setTimeout(()=>document.querySelectorAll('.rv').forEach(el=>el.classList.add('in')),4000);
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 if(!reduce&&matchMedia('(pointer:fine)').matches)document.querySelectorAll('.pri,.dark').forEach(b=>{
  b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.15}px,${(e.clientY-r.top-r.height/2)*.25}px)`});
