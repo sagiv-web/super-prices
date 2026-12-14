@@ -77,31 +77,33 @@ h1 .l:nth-child(3)>span{animation-delay:.24s;color:var(--y)}
 .bdh b{font:800 22px/1 Rubik,Heebo,sans-serif}
 .bdh span{font-size:13px;color:var(--mut)}
 #board{position:relative;list-style:none;margin:0;padding:0;transition:height .4s}
-#board li{position:absolute;inset-inline:0;height:76px;display:grid;grid-template-columns:34px 56px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #e6e0d6;transition:top .8s cubic-bezier(.3,1.25,.4,1)}
-#board li.up{animation:pop .8s}
-@keyframes pop{30%{background:var(--y2)}}
-.rk{font:900 28px/1 Heebo,sans-serif;text-align:center}
-.lg{width:56px;height:56px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;text-align:center;font:900 12.5px/1.05 Heebo,sans-serif;padding:4px;overflow:hidden;position:relative}
+#board li{position:absolute;inset-inline:0;height:92px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #e6e0d6;transition:top .7s cubic-bezier(.3,1.25,.4,1);padding-inline-end:2px}
+.rk{font:900 26px/1 Heebo,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.lg{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;text-align:center;font:900 10.5px/1.05 Heebo,sans-serif;padding:3px;overflow:hidden;position:relative;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
-.nmr{display:flex;align-items:center;gap:8px;min-width:0}
-.nmr b{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nmr{display:flex;align-items:center;gap:8px;min-width:0;height:20px}
+.nmr b{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nmr sup{color:var(--mut)}
 .stamp{flex:none;font:900 12px/1 Heebo,sans-serif;font-style:normal;padding:3px 7px;border:2px solid;border-radius:4px;transform:rotate(-3deg)}
-.stamp:empty{display:none}
-.tr{height:10px;background:#eee8dd;border-radius:5px;overflow:hidden;margin:5px 0 2px}
-.tr i{display:block;height:100%;width:0;background:var(--ink);border-radius:5px;transition:width .9s cubic-bezier(.2,.9,.2,1)}
-.mid small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sum{text-align:left;direction:ltr;display:grid}
-.tot{font:900 clamp(19px,2.2vw,24px)/1.1 Heebo,sans-serif;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stamp:empty,.ovt:empty{display:none}
+.ovt{flex:none;font:900 12px/1 Heebo,sans-serif;font-style:normal;color:#fff;background:var(--blue);padding:3px 7px;border-radius:99px;animation:ovt .9s both}
+@keyframes ovt{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.trk{position:relative;height:48px;margin:2px 0;background:linear-gradient(#d9cdb8,#d9cdb8) center/100% 2px no-repeat}
+.trk::after{content:'';position:absolute;inset-inline-end:0;top:0;bottom:0;width:10px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/10px 10px;opacity:.85}
+.trail{position:absolute;inset-inline-start:0;top:50%;height:12px;margin-top:-6px;border-radius:6px;width:calc(var(--p,0)*(100% - 58px) + 22px);background:linear-gradient(to left,transparent,var(--c) 92%);opacity:.5}
+.run{position:absolute;top:2px;inset-inline-start:calc(var(--p,0)*(100% - 58px));z-index:1}
+.run::before{content:'';position:absolute;left:100%;top:10px;height:24px;width:calc(var(--v,0)*70px);opacity:var(--v,0);background:repeating-linear-gradient(to bottom,var(--c) 0 3px,transparent 3px 8px);-webkit-mask:linear-gradient(to right,#000,transparent);mask:linear-gradient(to right,#000,transparent)}
+.mid small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:17px}
+.sum{text-align:left;direction:ltr;display:grid;min-width:5.6em}
+.tot{font:900 clamp(18px,2vw,22px)/1.1 Heebo,sans-serif;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .df{font-size:13px;font-weight:700;color:var(--red);min-height:1.2em}
 #board li.best{background:linear-gradient(90deg,transparent,var(--y2))}
 #board li.best .stamp{background:var(--y);border-color:var(--y);color:#fff}
-#board li.best .tr i{background:var(--y)}
+#board li.best .rk{color:var(--y)}
 #board li.worst .tot,#board li.worst .rk{color:var(--red)}
 #board li.worst .stamp{color:var(--red);border-color:var(--red);background:#fff}
-#board li.worst .tr i{background:var(--red)}
 #board li.miss{opacity:.5}
-@media(max-width:600px){#board li{height:64px;grid-template-columns:24px 44px minmax(0,1fr) auto;gap:8px}.lg{width:44px;height:44px;font-size:10.5px;border-radius:11px}.rk{font-size:22px}.nmr b{font-size:15px}}
+@media(max-width:600px){#board li{height:86px;grid-template-columns:20px minmax(0,1fr) auto;gap:8px}.lg{width:38px;height:38px;font-size:9px;border-radius:10px}.run{inset-inline-start:calc(var(--p,0)*(100% - 52px))}.trail{width:calc(var(--p,0)*(100% - 52px) + 19px)}.rk{font-size:20px}.sum{min-width:4.8em}}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding-top:10px;border-top:2px solid var(--ink);margin-top:4px}
 .tgs{display:flex;flex-wrap:wrap;gap:0 14px}
 label.tg{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:500}
@@ -162,6 +164,7 @@ main{background:var(--soft);border-bottom:2px solid var(--ink)}
 .split-cols>div{background:rgba(246,235,217,.08);border:1px solid rgba(246,235,217,.25);border-radius:12px;padding:10px 12px}
 .split-cols ul{margin:6px 0 0;padding:0 18px 0 0;font-size:14px;color:#dfe5e8}
 .ix-row{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px;margin:7px 0}
+.tr{background:#eee8dd;border-radius:5px;overflow:hidden}.tr i{display:block;height:100%;border-radius:5px}
 .ix-row .tr{margin:0;height:12px}
 .ix-row .v{direction:ltr;text-align:left;font-weight:900}
 #ixchart{width:100%;height:120px;display:block;margin-top:10px}
@@ -225,11 +228,11 @@ footer a{color:var(--y)}
    <div id="load"><i id="ld"></i></div>
   </div>
   <section class="bd" aria-labelledby="bdh">
-   <div class="bdh"><b id="bdh">מרוץ הרשתות</b><span>מהזולה ליקרה, לעגלה שלכם</span></div>
+   <div class="bdh"><b id="bdh">מרוץ הרשתות</b><span>מי מגיע ראשון לקו הסיום = הכי זול</span></div>
    <ol id="board"></ol>
    <div class="ctl">
     <div class="tgs"><label class="tg"><input type="checkbox" id="sales" checked> כולל מבצעים</label><label class="tg"><input type="checkbox" id="ship" checked> כולל משלוח</label></div>
-    <button id="shareBtn" type="button" class="dark">שתפו את התוצאה</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="again" type="button">עוד מירוץ 🏁</button><button id="shareBtn" type="button" class="dark">שתפו את התוצאה</button></div>
    </div>
   </section>
  </div>
@@ -360,7 +363,7 @@ async function load(){
  const upd=S.map(s=>s.updated).sort().pop(),nsale=(D.promos||[]).reduce((a,p)=>a+Object.keys(p).length,0);
  $('st').textContent=`${D.items.length.toLocaleString('he-IL')} מוצרים מ-${S.length} רשתות · ${nsale.toLocaleString('he-IL')} מבצעים · עודכן ${upd.split('-').reverse().join('.')}`+(S.some(s=>s.stale)?' · חלק מהרשתות לא התעדכנו היום':'');
  $('q').disabled=false;
- buildBoard();renderSaved();renderList();scan();
+ buildBoard();renderSaved();renderList();scan('start');
  fetch('hist.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(h=>{H=h;renderIndex();renderRise()});
 }
 
@@ -391,13 +394,12 @@ function totals(){
 function rank(T){return{full:T.filter(s=>!s.out).sort((a,b)=>a.t-b.t),rest:T.filter(s=>s.out).sort((a,b)=>a.miss-b.miss)}}
 
 const LOGO={sh:'#d7192a',rl:'#1557a8',yh:'#0f7c8c',tt:'#1c1c1c',sk:'#2a8a3e',oa:'#6b3fa0',vi:'#b0207a',cf:'#6d4fc2'};
-const RH=()=>innerWidth<600?64:76;
-const logo=s=>`<span class="lg" style="--c:${LOGO[s.id]||'#333'}"><img alt="" src="logos/${esc(s.id)}.png" onerror="this.remove()"><span>${esc(s.name)}</span></span>`;
+const RH=()=>innerWidth<600?86:92;
+const logo=s=>`<span class="lg"><img alt="" src="logos/${esc(s.id)}.png" onerror="this.remove()"><span>${esc(s.name)}</span></span>`;
 function buildBoard(){
- $('board').innerHTML=S.map((s,i)=>`<li id="r-${esc(s.id)}" style="top:${i*RH()}px"><span class="rk"></span>${logo(s)}<div class="mid"><div class="nmr"><b>${esc(s.name)}${s.note?'<sup title="'+esc(s.note)+'">*</sup>':''}</b><em class="stamp"></em></div><div class="tr"><i></i></div><small></small></div><div class="sum"><span class="tot">—</span><span class="df"></span></div></li>`).join('');
+ $('board').innerHTML=S.map((s,i)=>`<li id="r-${esc(s.id)}" style="top:${i*RH()}px;--c:${LOGO[s.id]||'#333'}"><span class="rk"></span><div class="mid"><div class="nmr"><b>${esc(s.name)}${s.note?'<sup title="'+esc(s.note)+'">*</sup>':''}</b><em class="stamp"></em><em class="ovt"></em></div><div class="trk"><i class="trail"></i><span class="run">${logo(s)}</span></div><small></small></div><div class="sum"><span class="tot">—</span><span class="df"></span></div></li>`).join('');
  $('board').style.height=S.length*RH()+'px';
 }
-
 // odometer: every digit is a strip 0-9 that rolls to its value
 function odo(v){
  const s=v==null?'₪0':fmt(v).replace(/\s/g,''),el=$('odo');
@@ -420,33 +422,52 @@ function renderRes(T,full){
  renderSplit(T,full);
 }
 
-let scanning=0,lastRank={};
-function scan(){
+// the race: each chain runs in its own lane toward the finish line; the cheapest arrives first.
+// On the way they speed up and slow down, so they overtake each other, then the lanes line up by place.
+let scanning=0,order=null;const P={};
+function scan(mode){
  if(!D)return;
- const id=++scanning,T=totals(),n=Object.keys(cart).length,{full,rest}=rank(T),R=[...full,...rest],max=Math.max(1,...T.map(s=>s.t)),h=RH();
+ const id=++scanning,T=totals(),n=Object.keys(cart).length,{full,rest}=rank(T),R=[...full,...rest],h=RH();
  renderRes(T,full);
  $('board').style.height=S.length*h+'px';
- R.forEach((s,k)=>{const li=$('r-'+s.id);const was=lastRank[s.id];li.className='';
-  if(n&&was!=null&&k<was&&!reduce){void li.offsetWidth;li.classList.add('up')}
-  lastRank[s.id]=k;
-  li.querySelector('.rk').textContent=n?(s.out?'–':k+1):'';
-  li.querySelector('.tr i').style.width=n?(s.t/max*100).toFixed(1)+'%':'0';
-  const notes=[];if(s.out)notes.push(`חסרים ${s.miss} מתוך ${n} מוצרים, לא נכללת בדירוג`);else{if(s.saved>0.005)notes.push(`חוסכים ${fmt(s.saved)} במבצעים`);if(s.miss)notes.push(s.miss==1?'מוצר אחד לפי הממוצע':`${s.miss} מוצרים לפי הממוצע`)}
-  if(s.note)notes.push(s.note);
-  li.querySelector('small').textContent=n?notes.join(' · '):(s.note||'');
-  li.querySelector('.df').textContent=n&&full.length>1&&!s.out&&k>0?`+${fmt(s.t-full[0].t)}`:'';
-  li.querySelector('.stamp').textContent='';
-  if(s.out)li.classList.add('miss');
-  const el=li.querySelector('.tot');
-  if(!n){el.textContent='—';el.dataset.v=0;li.style.top=S.findIndex(x=>x.id==s.id)*h+'px';return}
-  if(reduce)el.textContent=fmt(s.t);else{const from=parseFloat(el.dataset.v||0),t0=performance.now();
-   const f=now=>{if(id!==scanning)return;const q=Math.min(1,(now-t0)/900),e=1-(1-q)**3;el.textContent=fmt(from+(s.t-from)*e);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-  el.dataset.v=s.t;li.style.top=k*h+'px';
- });
- if(n&&full.length>=2){const b=$('r-'+full[0].id),w=$('r-'+full[full.length-1].id);b.classList.add('best');w.classList.add('worst');
-  setTimeout(()=>{if(id!==scanning)return;b.querySelector('.stamp').textContent='הכי זול';w.querySelector('.stamp').textContent='הכי יקר'},reduce?0:700)}
+ const lo=full.length?full[0].t:0,hi=full.length?full[full.length-1].t:0,fp={};
+ for(const s of T)fp[s.id]=!n?0:s.out?.22:hi>lo?1-.5*(s.t-lo)/(hi-lo):1;
+ const li={};for(const s of S){li[s.id]=$('r-'+s.id);if(P[s.id]==null)P[s.id]=0}
+ const fresh=mode=='start',still=mode=='still'||reduce||!n;
+ if(fresh)for(const s of S)P[s.id]=0;
+ const sp={...P},amp={},k={},from={};
+ for(const s of S){amp[s.id]=(Math.random()*2-1)*(fresh?.24:.1);k[s.id]=1.6+Math.random()*2.6;const el=li[s.id].querySelector('.tot');from[s.id]=fresh?0:parseFloat(el.dataset.v||0)}
+ const byId=Object.fromEntries(T.map(s=>[s.id,s]));
+ // texts that don't move
+ for(const s of S){const x=byId[s.id],l=li[s.id];l.classList.remove('best','worst','miss');l.querySelector('.stamp').textContent='';l.querySelector('.df').textContent='';
+  const notes=[];if(n){if(x.out)notes.push(`חסרים ${x.miss} מתוך ${n} מוצרים, לא נכללת בדירוג`);else{if(x.saved>0.005)notes.push(`חוסכים ${fmt(x.saved)} במבצעים`);if(x.miss)notes.push(x.miss==1?'מוצר אחד לפי הממוצע':`${x.miss} מוצרים לפי הממוצע`)}}
+  if(s.note)notes.push(s.note);l.querySelector('small').textContent=notes.join(' · ');if(n&&x.out)l.classList.add('miss')}
+ const dur=still?0:fresh?3000:1500,t0=performance.now(),live={},flash={};
+ const frame=now=>{
+  if(id!==scanning)return;
+  const tau=dur?Math.min(1,(now-t0)/dur):1;
+  for(const s of S){const e=1-(1-tau)**k[s.id];let p=sp[s.id]+(fp[s.id]-sp[s.id])*e+amp[s.id]*Math.sin(Math.PI*tau);p=Math.max(0,Math.min(1,p));
+   const v=Math.min(1,Math.abs(p-P[s.id])*90);P[s.id]=p;const l=li[s.id];l.style.setProperty('--p',p.toFixed(4));l.style.setProperty('--v',tau<1?v.toFixed(2):0);
+   const x=byId[s.id],el=l.querySelector('.tot');el.textContent=n?fmt(from[s.id]+(x.t-from[s.id])*(1-(1-tau)**3)):'—'}
+  if(n){const run=S.filter(s=>!byId[s.id].out).sort((a,b)=>P[b.id]-P[a.id]);
+   run.forEach((s,r)=>{const l=li[s.id];if(tau<1&&live[s.id]!=null&&r<live[s.id]&&tau>.06&&now-(flash[s.id]||0)>700){flash[s.id]=now;const o=l.querySelector('.ovt');o.textContent='';void o.offsetWidth;o.textContent='עוקף!'}
+    live[s.id]=r;l.querySelector('.rk').textContent=r+1});
+   for(const s of S)if(byId[s.id].out)li[s.id].querySelector('.rk').textContent='–'}
+  else for(const s of S)li[s.id].querySelector('.rk').textContent='';
+  if(tau<1)requestAnimationFrame(frame);else finish();
+ };
+ const finish=()=>{
+  for(const s of S){const x=byId[s.id];li[s.id].querySelector('.tot').dataset.v=n?x.t:0;li[s.id].querySelector('.ovt').textContent=''}
+  if(!n){S.forEach((s,i)=>{li[s.id].style.top=i*h+'px'});return}
+  R.forEach((s,r)=>{const l=li[s.id];l.style.top=r*h+'px';l.querySelector('.rk').textContent=s.out?'–':r+1;
+   l.querySelector('.df').textContent=full.length>1&&!s.out&&r>0?`+${fmt(s.t-full[0].t)}`:''});
+  if(full.length>=2){const b=li[full[0].id],w=li[full[full.length-1].id];b.classList.add('best');w.classList.add('worst');
+   setTimeout(()=>{if(id!==scanning)return;b.querySelector('.stamp').textContent='הכי זול';w.querySelector('.stamp').textContent='הכי יקר'},still?0:400)}
+ };
+ requestAnimationFrame(frame);
 }
-addEventListener('resize',()=>{if(D){$('board').querySelectorAll('li').forEach(li=>li.className='');scan()}});
+$('again').addEventListener('click',()=>{if(!Object.keys(cart).length){$('msg').textContent='הוסיפו מוצרים כדי שיהיה על מה להתחרות.';return}scan('start')});
+let rzw=innerWidth;addEventListener('resize',()=>{if(D&&innerWidth!==rzw){rzw=innerWidth;scan('still')}});
 
 // split cart: the best pair of chains, each product bought where it is cheaper
 function renderSplit(T,full){
