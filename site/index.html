@@ -173,7 +173,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
  <div class="wrap">
   <h2 id="h-tab">מחיר כל מוצר בכל רשת</h2>
   <div class="scroll"><table id="tab"></table></div>
-  <p class="note">המחירים הם מחירי המדף של חנות האונליין של כל רשת, כפי שפורסמו לפי חוק שקיפות המחירים. מבצעים ומחירי מועדון לא נכללים. דמי המשלוח משוערים ומשתנים לפי אזור וסכום הזמנה.</p>
+  <p class="note">* ברשתות המסומנות בכוכבית אין קובץ מחירים לחנות האונליין, ולכן מוצגים מחירי סניף. המחירים הם מחירי המדף של חנות האונליין של כל רשת, כפי שפורסמו לפי חוק שקיפות המחירים. מבצעים ומחירי מועדון לא נכללים. דמי המשלוח משוערים ומשתנים לפי אזור וסכום הזמנה.</p>
  </div>
 </section>
 
@@ -211,7 +211,7 @@ async function load(){
  $('st').textContent=`${D.items.length.toLocaleString('he-IL')} מוצרים מ-${S.length} רשתות · עודכן ${upd.split('-').reverse().join('.')}`+(S.some(s=>s.stale)?' · חלק מהרשתות לא התעדכנו היום':'');
  $('q').disabled=false;
  $('stage').style.gridTemplateColumns=`repeat(${Math.min(4,S.length)},minmax(0,280px))`;
- $('stage').insertAdjacentHTML('beforeend',S.map((s,i)=>`<div class="holo" id="h-${esc(s.id)}" style="--i:${i}"><div class="card"><b>${esc(s.name)}</b><span class="tot">—</span><small>ממתין לסריקה</small></div><div class="proj"></div><div class="pad"></div></div>`).join(''));
+ $('stage').insertAdjacentHTML('beforeend',S.map((s,i)=>`<div class="holo" id="h-${esc(s.id)}" style="--i:${i}"><div class="card"><b title="${esc(s.note||'')}">${esc(s.name)}${s.note?'*':''}</b><span class="tot">—</span><small>ממתין לסריקה</small></div><div class="proj"></div><div class="pad"></div></div>`).join(''));
  renderList();scan();
 }
 
@@ -220,7 +220,7 @@ function search(q){
  const out=[];
  for(let i=0;i<N.length&&out.length<400;i++){if(t.every(w=>N[i].includes(w)))out.push(i)}
  const cnt=i=>D.prices.reduce((a,p)=>a+(p[i]!=null),0);
- return out.map(i=>({i,c:cnt(i),l:N[i].length,st:N[i].startsWith(t[0])})).sort((a,b)=>b.c-a.c||b.st-a.st||a.l-b.l).slice(0,12).map(x=>x.i);
+ return out.map(i=>({i,c:cnt(i),l:N[i].length,st:N[i].startsWith(t[0])})).sort((a,b)=>b.st-a.st||b.c-a.c||a.l-b.l).slice(0,12).map(x=>x.i);
 }
 function showSug(){
  hits=search($('q').value);sel=hits.length?0:-1;
@@ -233,7 +233,7 @@ function pick(i){const c=D.items[i][0];cart[c]=(cart[c]||0)+1;undo=null;$('q').v
 function totals(){
  const ship=$('ship').checked,codes=Object.keys(cart);
  return S.map((s,ci)=>{let t=0,miss=0;for(const c of codes){const p=price(c,ci);if(p==null)miss++;else t+=p*cart[c]}
-  const items=t;if(ship&&t>0)t+=s.ship;return{...s,ci,t:Math.round(t*100)/100,items,miss}});
+  const items=t;if(ship&&t>0&&s.ship)t+=s.ship;return{...s,ci,t:Math.round(t*100)/100,items,miss}});
 }
 function rank(T){
  const full=T.filter(s=>!s.miss).sort((a,b)=>a.t-b.t);
@@ -255,10 +255,10 @@ function renderRes(){
  else head='<p class="gap">אף רשת לא מוכרת את כל המוצרים בעגלה. נסה להחליף מוצר במוצר דומה.</p>';
  if(S.length<2)head+='<p class="meta">כרגע נטענו מחירים מרשת אחת בלבד, ולכן אין עדיין השוואה.</p>';
  const ship=$('ship').checked;
- $('res').innerHTML=head+`<div class="bars">${R.map(s=>`<div class="bar ${full.length>1&&s===full[0]?'b':full.length>1&&s===full[full.length-1]?'x':''}"><span>${esc(s.name)}</span><div class="tr"><div class="fl" style="width:${(s.t/max*100).toFixed(1)}%"></div></div><span class="v">${fmt(s.t)}</span></div>${s.miss?`<p class="meta" style="margin:-4px 0 4px">חסרים ${s.miss} מוצרים ב${esc(s.name)}, הסכום בלעדיהם</p>`:''}`).join('')}</div>`;
+ $('res').innerHTML=head+`<div class="bars">${R.map(s=>`<div class="bar ${full.length>1&&s===full[0]?'b':full.length>1&&s===full[full.length-1]?'x':''}"><span>${esc(s.name)}</span><div class="tr"><div class="fl" style="width:${(s.t/max*100).toFixed(1)}%"></div></div><span class="v">${fmt(s.t)}</span></div>${s.miss||s.note?`<p class="meta" style="margin:-4px 0 4px">${s.miss?`חסרים ${s.miss} מוצרים ב${esc(s.name)}, הסכום בלעדיהם. `:''}${s.note?esc(s.note):''}</p>`:''}`).join('')}</div>`;
  const rows=codes.map(c=>{const v=S.map((s,ci)=>price(c,ci)),ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),q=cart[c];
   return`<tr><td>${esc(D.items[idx[c]][1])} <span style="color:var(--mut)">×${q}</span></td>${v.map(x=>x==null?'<td style="color:var(--mut)">אין</td>':`<td class="${ok.length>1&&x==lo?'lo':ok.length>1&&x==hi?'hi':''}">${fmt(x*q)}</td>`).join('')}</tr>`}).join('');
- $('tab').innerHTML=`<thead><tr><th>מוצר</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows}${ship?`<tr><td>דמי משלוח (משוער)</td>${S.map(s=>`<td>${fmt(s.ship)}</td>`).join('')}</tr>`:''}</tbody><tfoot><tr><td>סה״כ</td>${T.map(s=>`<td>${fmt(s.t)}</td>`).join('')}</tr></tfoot>`;
+ $('tab').innerHTML=`<thead><tr><th>מוצר</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${rows}${ship?`<tr><td>דמי משלוח (משוער)</td>${S.map(s=>`<td>${s.ship?fmt(s.ship):'—'}</td>`).join('')}</tr>`:''}</tbody><tfoot><tr><td>סה״כ</td>${T.map(s=>`<td>${fmt(s.t)}</td>`).join('')}</tr></tfoot>`;
 }
 let scanning=0;
 async function scan(){

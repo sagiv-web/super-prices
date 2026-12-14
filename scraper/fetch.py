@@ -14,10 +14,16 @@ PREV_URL = os.environ.get('PREV_URL', '')
 # id, display name, kind, settings. Delivery fees are approximate list prices.
 CHAINS = [
     {'id': 'sh', 'name': 'שופרסל', 'kind': 'shufersal', 'store': 413, 'ship': 29.9},
-    {'id': 'rl', 'name': 'רמי לוי', 'kind': 'cerberus', 'user': 'RamiLevi', 'ship': 29.9},
-    {'id': 'oa', 'name': 'אושר עד', 'kind': 'cerberus', 'user': 'osherad', 'ship': 29.9},
-    {'id': 'yh', 'name': 'יוחננוף', 'kind': 'cerberus', 'user': 'yohananof', 'ship': 29.9},
-    {'id': 'tt', 'name': 'טיב טעם', 'kind': 'cerberus', 'user': 'TivTaam', 'ship': 29.9},
+    # store: the chain's online fulfilment store in its Stores file
+    # (Rami Levy 039 "מרלוג אינטרנט", Tiv Taam 519 "ליקוט רמת החייל").
+    # Yohananof's pickup stores publish no price file, so its Netanya Hadarim branch (050) stands in.
+    # Osher Ad lists no online store, so a large branch stands in for it.
+    {'id': 'rl', 'name': 'רמי לוי', 'kind': 'cerberus', 'user': 'RamiLevi', 'store': 39, 'ship': 29.9},
+    {'id': 'yh', 'name': 'יוחננוף', 'kind': 'cerberus', 'user': 'yohananof', 'store': 50, 'ship': 29.9,
+     'note': 'מחירי סניף נתניה הדרים, שממנו יוצאות הזמנות הפיק אפ'},
+    {'id': 'tt', 'name': 'טיב טעם', 'kind': 'cerberus', 'user': 'TivTaam', 'store': 519, 'ship': 29.9},
+    {'id': 'oa', 'name': 'אושר עד', 'kind': 'cerberus', 'user': 'osherad', 'store': 24, 'ship': 0,
+     'note': 'מחירי סניף תל אביב, אין לרשת חנות אונליין בקבצים'},
 ]
 ONLINE = re.compile(r'אונליין|אינטרנט|online|משלוח', re.I)
 
@@ -96,14 +102,15 @@ def fetch_cerberus(c):
     if store is None:  # find the online store in the newest Stores file
         sf = sorted(n for n in names if n.lower().startswith('stores'))
         if sf:
-            sx = unzip(get(f'{base}/file/d/{sf[-1]}')).decode('utf-8', 'replace')
-            for m in re.finditer(r'<StoreId>(\d+)</StoreId>.*?<StoreName>([^<]*)', sx, re.I | re.S):
+            raw = unzip(get(f'{base}/file/d/{sf[-1]}'))
+            sx = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8', 'replace')
+            for m in re.finditer(r'<StoreId>\s*(\d+)\s*</StoreId>.*?<StoreName>([^<]*)', sx, re.I | re.S):
                 if ONLINE.search(m.group(2)):
                     store = int(m.group(1))
                     break
     pf = sorted(n for n in names if n.lower().startswith('pricefull'))
     if store is not None:
-        pf = [n for n in pf if re.search(rf'-0*{store}-\d{{8,}}', n)] or pf
+        pf = [n for n in pf if re.search(rf'-0*{store}-\d{{8,}}', n)]
     if not pf:
         raise RuntimeError('no PriceFull file')
     return parse_prices(unzip(get(f'{base}/file/d/{pf[-1]}'))), store
@@ -136,7 +143,7 @@ def main():
             prices, store = (fetch_shufersal if c['kind'] == 'shufersal' else fetch_cerberus)(c)
             if len(prices) < 500:
                 raise RuntimeError(f'only {len(prices)} items')
-            meta = {'id': c['id'], 'name': c['name'], 'store': store, 'ship': c['ship'],
+            meta = {'id': c['id'], 'name': c['name'], 'store': store, 'ship': c['ship'], 'note': c.get('note', ''),
                     'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d'), 'stale': False}
             print(f'  {len(prices)} items (store {store})', file=sys.stderr)
         except Exception as e:  # noqa: BLE001
