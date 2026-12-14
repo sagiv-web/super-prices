@@ -123,6 +123,25 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .status{color:var(--mut);font-size:14px;margin:8px 0 0}
 #load{height:4px;border-radius:2px;background:rgba(94,242,255,.1);overflow:hidden;margin-top:14px}
 #load i{display:block;height:100%;width:0;background:var(--holo)}
+#imp{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--holo);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 20px 80px rgba(0,0,0,.7)}
+#imp::backdrop{background:rgba(2,6,12,.75)}
+#imp .in{padding:clamp(16px,3vw,26px);display:grid;gap:12px}
+#imp h3{font-size:24px}
+#imp textarea{width:100%;min-height:110px;font:16px/1.5 Heebo,sans-serif;color:var(--ink);background:#061020;border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;min-height:120px;border:2px dashed var(--line);border-radius:14px;padding:16px;cursor:pointer;color:var(--mut)}
+.drop.on,.drop:hover{border-color:var(--holo);background:rgba(94,242,255,.06)}
+.drop b{color:var(--holo);font-size:17px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+#prog{color:var(--mut);font-size:14px;min-height:1.4em;margin:0}
+#rv{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+#rv li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(94,242,255,.12)}
+#rv .src{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+#rv select{width:100%;min-height:44px;font:15px Heebo,sans-serif;color:var(--ink);background:#061020;border:1px solid var(--line);border-radius:10px;padding:0 8px}
+#rv li.low select{border-color:#ffcf5c}
+#rv .qn{width:64px;min-height:44px;font-size:16px;text-align:center;color:var(--ink);background:#061020;border:1px solid var(--line);border-radius:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.pri{background:var(--holo);color:#03121a;font-weight:700;border:0}
+.pri:disabled{opacity:.4;cursor:default}
 #list .px{direction:ltr;font-size:13px;color:var(--mut)}
 .th{width:44px;height:44px;border-radius:10px;background:#eaf6fb;color:#0a2a3a;display:grid;place-items:center;font:700 18px Rubik,sans-serif;overflow:hidden;flex:none}
 .th img{width:100%;height:100%;object-fit:contain;background:#fff}
@@ -155,6 +174,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     <ul id="sg" role="listbox"></ul>
    </form>
    <p id="msg" role="status"></p>
+   <button type="button" id="impBtn" style="width:100%;margin-bottom:14px">ייבוא רשימה מצילום מסך או מטקסט</button>
    <p class="lbl">חיפוש מהיר</p>
    <div class="chips" id="chips"></div>
    <ul id="list"></ul>
@@ -181,6 +201,18 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
   <p class="note">* ברשתות המסומנות בכוכבית אין קובץ מחירים לחנות האונליין, ולכן מוצגים מחירי סניף. המחירים הם מחירי המדף של חנות האונליין של כל רשת, כפי שפורסמו לפי חוק שקיפות המחירים. מבצעים ומחירי מועדון לא נכללים. דמי המשלוח משוערים ומשתנים לפי אזור וסכום הזמנה.</p>
  </div>
 </section>
+
+<dialog id="imp" aria-labelledby="impH">
+ <div class="in">
+  <h3 id="impH">ייבוא רשימה</h3>
+  <label class="drop" id="drop"><b>בחר צילום מסך</b><span>או גרור לכאן, או הדבק תמונה (Ctrl+V). אפשר כמה צילומים.</span><input type="file" id="file" accept="image/*" multiple></label>
+  <textarea id="txt" placeholder="או הדבק כאן את הרשימה כטקסט, מוצר בכל שורה. למשל:&#10;קוטג' 5% 250 גרם x2&#10;במבה 80 גרם&#10;חלב 3% קרטון 1 ליטר"></textarea>
+  <div class="acts"><button type="button" class="pri" id="idf">זהה מוצרים</button><p id="prog" role="status"></p></div>
+  <ul id="rv"></ul>
+  <div class="acts"><button type="button" id="impX">סגור</button><button type="button" class="pri" id="impOk" disabled>הוסף לעגלה</button></div>
+  <p class="meta" style="margin:0">הזיהוי רץ בדפדפן שלך, והתמונה לא נשלחת לשום מקום. בדוק את ההתאמות לפני ההוספה: שורות מסומנות בצהוב הן ניחוש פחות בטוח.</p>
+ </div>
+</dialog>
 
 <footer class="band"><div class="wrap">ירוק = המחיר הזול ביותר למוצר, אדום = היקר ביותר. העגלה נשמרת בדפדפן שלך. תמונות המוצרים מ-<a href="https://world.openfoodfacts.org" style="color:var(--holo)">Open Food Facts</a>.</div></footer>
 
@@ -332,6 +364,99 @@ document.addEventListener('click',e=>{
  else if(d.d){delete cart[d.d];change()}
 });
 $('clr').addEventListener('click',()=>{if(undo&&!Object.keys(cart).length){cart=undo;undo=null}else{undo={...cart};cart={}}change()});
+
+// ---- import from screenshot / text ----
+const UNIT=[[/^(גרם|גר|גרם׳|ג)$/,'ג'],[/^(ליטר|ל|ליט)$/,'ל'],[/^(מל|מ"ל|מ״ל|מיליליטר)$/,'מל'],[/^(קג|ק"ג|ק״ג|קילו|קילוגרם)$/,'קג'],[/^(יחידות|יח|יחי)$/,'יח']];
+const toks=s=>s.toLowerCase().replace(/[׳'`]/g,'').replace(/["״]/g,'"').replace(/(\d)([א-ת])/g,'$1 $2').replace(/([א-ת])(\d)/g,'$1 $2')
+ .replace(/[^\dא-תa-z%"]+/g,' ').split(' ').map(t=>{t=t.replace(/"/g,'');for(const[r,u]of UNIT)if(r.test(t))return u;return t}).filter(t=>t&&(t.length>1||/\d/.test(t)));
+let T2=null,CNT=null;
+function prepMatch(){if(T2)return;T2=D.items.map(it=>toks(it[1]+' '+it[2]));CNT=D.items.map((_,i)=>D.prices.reduce((a,p)=>a+(p[i]!=null),0))}
+const NOISE=/^(ליח|לק"ג|לקג|הרשימה|רשימה|רשימת|שלי|קניות|סה|סהכ|משלוח|לתשלום|עגלה|עגלת|הזמנה|קופה|הוסף|הסר|חזרה|מחיר|כמות|סל|סכום|מבצע|חיסכון|ש"ח|שח|יח|ל|ג|קג|מל)$/;
+function parseLine(raw){
+ let l=raw.replace(/₪\s*\d+[.,]?\d*|\d+[.,]\d{1,2}\s*₪?/g,' ');
+ let q=1;const m=l.match(/(?:^|\s)(?:x|×|\*)\s*(\d{1,2})(?:\s|$)|(?:^|\s)(\d{1,2})\s*(?:x|×)(?:\s|$)|כמות[:\s]*(\d{1,2})|(\d{1,2})\s*(?:יחידות|יח'|יח׳)\s*$/i);
+ if(m){q=+(m[1]||m[2]||m[3]||m[4])||1;l=l.replace(m[0],' ')}
+ else{const e=l.match(/(\S+)\s+([^\d\s]\S*)\s+(\d{1,2})\s*[«»x×*]?\s*$/);
+  if(e){const unit=UNIT.some(([r])=>r.test(e[2].replace(/["״׳']/g,'')));
+   if(!unit||/^\d/.test(e[1])){q=+e[3]||1;l=l.slice(0,e.index+e[0].length-e[0].match(/\s+\d{1,2}\s*[«»x×*]?\s*$/)[0].length)}}}
+ const t=toks(l);
+ if((l.match(/[א-ת]/g)||[]).length<3||t.every(x=>NOISE.test(x)||/^\d+$/.test(x)))return null;
+ return{raw:raw.trim(),q:Math.min(q,50),t};
+}
+function match(t){
+ const words=[...new Set(t.filter(x=>!/^\d/.test(x)&&x.length>=3))].sort((a,b)=>b.length-a.length);
+ if(!words.length)return[];
+ let cand=[];
+ for(const w of words.slice(0,3)){for(let i=0;i<N.length;i++)if(N[i].includes(w))cand.push(i);if(cand.length)break}
+ cand=[...new Set(cand)];
+ const sc=cand.map(i=>{const it=T2[i];let hit=0;
+  for(const x of t)if(it.some(y=>y===x||(x.length>=3&&y.length>=3&&(y.startsWith(x)||x.startsWith(y)))))hit++;
+  const cov=hit/t.length,prec=it.filter(y=>t.some(x=>x===y||(x.length>=3&&y.length>=3&&(y.startsWith(x)||x.startsWith(y))))).length/it.length;
+  return{i,s:cov*.7+prec*.3+CNT[i]*.01}}).sort((a,b)=>b.s-a.s);
+ return sc.slice(0,4);
+}
+let RV=[],MISS=[];
+function renderRV(){
+ $('rv').innerHTML=RV.map((r,k)=>`<li class="${r.c.length&&r.c[0].s<.6?'low':''}">${r.pick>=0?thumb(D.items[r.c[r.pick].i]):'<span class="th">?</span>'}<div><select data-k="${k}" aria-label="התאמה לשורה ${k+1}">${r.c.map((c,j)=>`<option value="${j}"${j==r.pick?' selected':''}>${esc(D.items[c.i][1])} · ${esc(D.items[c.i][2])}</option>`).join('')}<option value="-1"${r.pick<0?' selected':''}>לא להוסיף</option></select><div class="src">זוהה: ${esc(r.raw)}</div></div><input class="qn" type="number" min="1" max="50" value="${r.q}" data-q="${k}" aria-label="כמות"></li>`).join('');
+ fillImgs($('rv'));
+ const n=RV.filter(r=>r.pick>=0).length;
+ $('impOk').disabled=!n;$('impOk').textContent=n?`הוסף ${n} מוצרים לעגלה`:'הוסף לעגלה';
+}
+function ingest(text){
+ prepMatch();
+ const lines=text.split(/\n+/).map(parseLine).filter(Boolean);
+ const seen=new Set();
+ for(const L of lines){const c=match(L.t);if(!c.length||c[0].s<.35){if(L.t.filter(x=>!/^\d/.test(x)).length)MISS.push(L.raw);continue}const key=c[0].i;
+  if(seen.has(key)&&c[0].s>=.6)continue;seen.add(key);
+  RV.push({...L,c,pick:c[0].s>=.45?0:-1})}
+ renderRV();
+ return lines.length;
+}
+let OCR=null;
+function loadOCR(){
+ if(OCR)return OCR;
+ OCR=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{OCR=null;rej(new Error('ocr load'))};document.head.append(sc)})
+  .then(()=>Tesseract.createWorker(['heb','eng'],1,{logger:m=>{if(m.status&&m.progress!=null)$('prog').textContent=(/load|init/.test(m.status)?'טוען מנוע זיהוי… ':'קורא את התמונה… ')+Math.round(m.progress*100)+'%'}}));
+ return OCR;
+}
+async function prepImg(file){
+ const bmp=await createImageBitmap(file),k=bmp.width<1400?2:1,c=document.createElement('canvas');
+ c.width=bmp.width*k;c.height=bmp.height*k;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.3)';g.drawImage(bmp,0,0,c.width,c.height);return c;
+}
+const pending=[];
+function addFiles(fs){for(const f of fs)if(f.type.startsWith('image/'))pending.push(f);
+ $('drop').querySelector('b').textContent=pending.length?`נבחרו ${pending.length} צילומים`:'בחר צילום מסך';if(pending.length)identify()}
+async function identify(){
+ if(!D)return;
+ $('idf').disabled=true;
+ try{
+  let found=0;
+  if($('txt').value.trim()){found+=ingest($('txt').value);$('txt').value=''}
+  while(pending.length){const f=pending.shift();
+   const w=await loadOCR();const{data}=await w.recognize(await prepImg(f));found+=ingest(data.text)}
+  $('drop').querySelector('b').textContent='בחר צילום מסך';
+  $('prog').textContent=(RV.length?`נמצאו ${RV.length} מוצרים. בדוק ותקן לפני ההוספה.`:'לא זוהו מוצרים. נסה צילום חד יותר, או הדבק את הרשימה כטקסט.')
+   +(MISS.length?` לא נמצאו: ${MISS.slice(0,6).join(', ')}${MISS.length>6?'…':''} (פירות, ירקות ומוצרים במשקל לא נכללים).`:'');
+  MISS=[];
+ }catch(e){console.error(e);$('prog').textContent='הזיהוי נכשל. בדוק את החיבור ונסה שוב, או הדבק את הרשימה כטקסט.'}
+ $('idf').disabled=false;
+}
+$('impBtn').addEventListener('click',()=>{if(!D)return;$('imp').showModal()});
+$('impX').addEventListener('click',()=>$('imp').close());
+$('idf').addEventListener('click',identify);
+$('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');addFiles(e.dataTransfer.files)});
+$('imp').addEventListener('paste',e=>{const fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();addFiles(fs)}});
+$('rv').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k!=null){RV[+t.dataset.k].pick=+t.value;renderRV()}
+ else if(t.dataset.q!=null)RV[+t.dataset.q].q=Math.max(1,Math.min(50,Math.round(+t.value)||1))});
+$('impOk').addEventListener('click',()=>{
+ for(const r of RV)if(r.pick>=0){const c=D.items[r.c[r.pick].i][0];cart[c]=(cart[c]||0)+r.q}
+ RV=[];renderRV();$('prog').textContent='';$('imp').close();undo=null;change();
+});
 $('go').addEventListener('click',scan);
 $('ship').addEventListener('change',scan);
 load().catch(e=>{$('st').textContent='לא הצלחתי לטעון את המחירים. נסה לרענן את הדף.';console.error(e)});
