@@ -17,13 +17,12 @@ CHAINS = [
     # store: the chain's online fulfilment store in its Stores file
     # (Rami Levy 039 "מרלוג אינטרנט", Tiv Taam 519 "ליקוט רמת החייל").
     # Yohananof's pickup stores publish no price file, so its Netanya Hadarim branch (050) stands in.
-    # Osher Ad lists no online store, so a large branch stands in for it.
     {'id': 'rl', 'name': 'רמי לוי', 'kind': 'cerberus', 'user': 'RamiLevi', 'store': 39, 'ship': 29.9},
     {'id': 'yh', 'name': 'יוחננוף', 'kind': 'cerberus', 'user': 'yohananof', 'store': 50, 'ship': 29.9,
      'note': 'מחירי סניף נתניה הדרים, שממנו יוצאות הזמנות הפיק אפ'},
     {'id': 'tt', 'name': 'טיב טעם', 'kind': 'cerberus', 'user': 'TivTaam', 'store': 519, 'ship': 29.9},
-    {'id': 'oa', 'name': 'אושר עד', 'kind': 'cerberus', 'user': 'osherad', 'store': 24, 'ship': 0,
-     'note': 'מחירי סניף תל אביב, אין לרשת חנות אונליין בקבצים'},
+    # Shuk Ha'ir lists its online stores as "אונליין - <branch>"; 305 (Ashkelon North) carries the most items.
+    {'id': 'sk', 'name': 'שוק העיר', 'kind': 'bina', 'host': 'shuk-hayir', 'chain': '7290058148776', 'store': 305, 'ship': 29.9},
 ]
 ONLINE = re.compile(r'אונליין|אינטרנט|online|משלוח', re.I)
 
@@ -116,6 +115,20 @@ def fetch_cerberus(c):
     return parse_prices(unzip(get(f'{base}/file/d/{pf[-1]}'))), store
 
 
+def fetch_bina(c):
+    base = f"https://{c['host']}.binaprojects.com"
+    q = urllib.parse.urlencode({'_': c['chain'], 'wReshet': 'הכל', 'WFileType': 4, 'WDate': '', 'WStore': c['store']})
+    files = sorted(x['FileNm'] for x in json.loads(get(f'{base}/MainIO_Hok.aspx?{q}'))
+                   if re.search(rf"-0*{c['store']}-\d{{8,}}", x['FileNm']))
+    if not files:
+        raise RuntimeError('no PriceFull file')
+    spath = json.loads(get(f'{base}/Download.aspx?FileNm={urllib.parse.quote(files[-1])}'))[0]['SPath']
+    return parse_prices(unzip(get(spath))), c['store']
+
+
+FETCHERS = {'shufersal': fetch_shufersal, 'cerberus': fetch_cerberus, 'bina': fetch_bina}
+
+
 def load_prev():
     if not PREV_URL:
         return None
@@ -140,7 +153,7 @@ def main():
             continue
         print(f"{c['name']}…", file=sys.stderr)
         try:
-            prices, store = (fetch_shufersal if c['kind'] == 'shufersal' else fetch_cerberus)(c)
+            prices, store = FETCHERS[c['kind']](c)
             if len(prices) < 500:
                 raise RuntimeError(f'only {len(prices)} items')
             meta = {'id': c['id'], 'name': c['name'], 'store': store, 'ship': c['ship'], 'note': c.get('note', ''),
