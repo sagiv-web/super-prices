@@ -7,7 +7,7 @@ PREV_URL), so one broken site never empties the app.
 """
 import gzip, html, io, json, os, re, signal, sys, time, urllib.parse, urllib.request, http.cookiejar
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 SITE = os.path.join(os.path.dirname(__file__), '..', 'site')
 OUT = os.path.join(SITE, 'data.json')
@@ -45,6 +45,8 @@ CHAINS = [
      'note': 'מחירי הסניף עם הכי הרבה מוצרים'},
     {'id': 'cf', 'name': 'קרפור', 'kind': 'publishprice', 'host': 'prices.carrefour.co.il', 'ship': 29.9,
      'note': 'מחירי הסניף עם הכי הרבה מוצרים'},
+    # Hazi Hinam publishes on its own site (behind Cloudflare, which may refuse automated requests).
+    {'id': 'hh', 'name': 'חצי חינם', 'kind': 'hazi', 'ship': 29.9},
     {'id': 'sk', 'name': 'שוק העיר', 'kind': 'bina', 'host': 'shuk-hayir', 'chain': '7290058148776', 'store': 305, 'ship': 29.9},
 ]
 ONLINE = re.compile(r'אונליין|אינטרנט|online|משלוח', re.I)
@@ -247,8 +249,56 @@ def fetch_publishprice(c):
     return parse_prices(unzip(get(at(best['name'])))), st, promo
 
 
+def fetch_hazi(c):
+    """Hazi Hinam lists its files in pages at shop.hazi-hinam.co.il/Prices (t=1 PriceFull, 2 PromoFull, 3 Stores)."""
+    base = 'https://shop.hazi-hinam.co.il/Prices'
+    days = [TODAY, (datetime.fromisoformat(TODAY) - timedelta(days=1)).date().isoformat()]
+    def listing(t):
+        out = []
+        for d in days:
+            url = f'{base}?{urllib.parse.urlencode({"d": d, "t": t, "f": "null"})}'
+            page = get(url, timeout=30, tries=2).decode('utf-8', 'replace')
+            pages = max([int(x) for x in re.findall(r'[?&]p=(\d+)', page)] or [1])
+            for n in range(1, min(pages, 30) + 1):
+                if n > 1:
+                    page = get(f'{url}&p={n}', timeout=30, tries=2).decode('utf-8', 'replace')
+                for row in re.findall(r'<tr[^>]*>(.*?)</tr>', page, re.S):
+                    td = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
+                    href = re.search(r'href="([^"]+)"', td[5]) if len(td) >= 6 else None
+                    if href:
+                        name = html.unescape(re.sub(r'<[^>]+>', '', td[2])).strip()
+                        kb = size_of(re.sub(r'<[^>]+>', '', td[4]).strip())
+                        out.append((name, urllib.parse.urljoin(base, html.unescape(href.group(1))), kb))
+            if out:
+                return out
+        return out
+    store = c.get('store')
+    if store is None:
+        for name, url, _ in sorted(listing(3), reverse=True)[:1]:
+            raw = unzip(get(url))
+            sx = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8', 'replace')
+            for m in re.finditer(r'<StoreId>\s*(\d+)\s*</StoreId>.*?<StoreName>([^<]*)', sx, re.I | re.S):
+                if ONLINE.search(m.group(2)):
+                    store = int(m.group(1))
+                    break
+    pf = [f for f in listing(1) if f[0].lower().startswith('pricefull')]
+    if store is not None and any(store_of(f[0]) == store for f in pf):
+        pf = sorted(f for f in pf if store_of(f[0]) == store)
+        best = pf[-1]
+    elif pf:
+        best = max(pf, key=lambda f: f[2])
+        store = store_of(best[0])
+    else:
+        raise RuntimeError('no PriceFull file')
+    def promo():
+        pr = sorted(f for f in listing(2) if f[0].lower().startswith('promofull')
+                    and store_of(f[0].replace('PromoFull', 'PriceFull').replace('promofull', 'pricefull')) == store)
+        return unzip(get(pr[-1][1]))
+    return parse_prices(unzip(get(best[1]))), store, promo
+
+
 FETCHERS = {'shufersal': fetch_shufersal, 'cerberus': fetch_cerberus, 'bina': fetch_bina,
-            'laib': fetch_laib, 'publishprice': fetch_publishprice}
+            'laib': fetch_laib, 'publishprice': fetch_publishprice, 'hazi': fetch_hazi}
 
 
 def load_json(url):

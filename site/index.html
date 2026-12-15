@@ -426,7 +426,7 @@ function totals(){
 }
 function rank(T){return{full:T.filter(s=>!s.out).sort((a,b)=>a.t-b.t),rest:T.filter(s=>s.out).sort((a,b)=>a.miss-b.miss)}}
 
-const LOGO={sh:'#d7192a',rl:'#1557a8',yh:'#0f7c8c',tt:'#1c1c1c',sk:'#2a8a3e',oa:'#6b3fa0',vi:'#b0207a',cf:'#6d4fc2'};
+const LOGO={sh:'#d7192a',rl:'#1557a8',yh:'#0f7c8c',tt:'#1c1c1c',sk:'#2a8a3e',oa:'#6b3fa0',vi:'#b0207a',cf:'#6d4fc2',hh:'#c8102e'};
 const RH=()=>innerWidth<600?86:92;
 const logo=s=>`<span class="lg"><img alt="" src="logos/${esc(s.id)}.png" onerror="this.remove()"><span>${esc(s.name)}</span></span>`;
 function buildBoard(){
@@ -510,7 +510,7 @@ $('demo').addEventListener('click',demo);
 // so each product gets a search link on the chain's site (where the address format is known) or a copy button
 const SITE={sh:{home:'https://www.shufersal.co.il/online/he/',q:'https://www.shufersal.co.il/online/he/search?text='},
  rl:{home:'https://www.rami-levy.co.il/he',q:'https://www.rami-levy.co.il/he/online/search?q='},
- yh:{home:'https://yochananof.co.il/'},tt:{home:'https://www.tivtaam.co.il/'}};
+ yh:{home:'https://yochananof.co.il/'},tt:{home:'https://www.tivtaam.co.il/'},hh:{home:'https://shop.hazi-hinam.co.il/'}};
 let ordFull=[];
 function setOrderBtn(full){ordFull=full;const b=$('orderBtn');if(!full.length||!Object.keys(cart).length){b.hidden=true;return}
  b.hidden=false;b.textContent=`להזמנה ב${full[0].name}: רשימת קניות ←`}
